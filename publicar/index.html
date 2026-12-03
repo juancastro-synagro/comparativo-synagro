@@ -519,6 +519,9 @@ section.filters.floating{position:fixed;z-index:29;overflow:auto;box-shadow:0 18
       <div class="f" id="fVariedadBox" hidden><span class="lab">Variedad</span>
         <details class="ms" id="fVariedad"><summary id="fVariedadSum">Todas</summary><div class="menu" id="fVariedadMenu"></div></details>
       </div>
+      <div class="f" id="fGrupoBox" hidden><span class="lab">Grupo</span>
+        <details class="ms" id="fGrupo"><summary id="fGrupoSum">Todos</summary><div class="menu" id="fGrupoMenu"></div></details>
+      </div>
       <div class="f"><span class="lab">Campaña</span>
         <details class="ms" id="fCampana"><summary id="fCampanaSum">Todas</summary><div class="menu" id="fCampanaMenu"></div></details>
       </div>
@@ -542,7 +545,7 @@ section.filters.floating{position:fixed;z-index:29;overflow:auto;box-shadow:0 18
     <div class="frow">
       <div class="f"><span class="lab">Analizar por</span>
         <div class="seg" id="segGrupo" role="group" aria-label="Analizar por">
-          <button type="button" data-v="empresa">Empresa</button><button type="button" data-v="subzona">Sub-zona</button><button type="button" data-v="zona">Zona</button><button type="button" data-v="region">Región</button>
+          <button type="button" data-v="empresa">Empresa</button><button type="button" data-v="subzona">Sub-zona</button><button type="button" data-v="zona">Zona</button><button type="button" data-v="region">Región</button><button type="button" data-v="variedad" class="solo-por" hidden>Variedad</button><button type="button" data-v="grupo" class="solo-por" hidden>Grupo</button><button type="button" data-v="empvar" class="solo-por" hidden>Empresa × variedad</button><button type="button" data-v="zonavar" class="solo-por" hidden>Sub-zona × variedad</button>
         </div></div>
       <div class="f"><span class="lab">Margen</span>
         <div class="seg" id="segMargen" role="group" aria-label="Margen">
@@ -658,6 +661,7 @@ section.filters.floating{position:fixed;z-index:29;overflow:auto;box-shadow:0 18
       </div>
       <div class="tbl-wrap mb-wrap" id="mbWrap"><table class="mb-table" id="mbTable"></table></div>
       <p class="note">Mantené apretado el clic izquierdo y arrastrá para recorrer el cuadro; los nombres de arriba y las dos primeras columnas quedan fijos. Promedios ponderados por superficie. Cosecha: la cargada en el panel por empresa y campaña (se resta de las labores). El arriendo no forma parte del gasto directo. <span id="arrNote"></span></p>
+      <p class="note" id="porNote" hidden><b>Poroto — criterios del comparativo:</b> ingreso de referencia = rinde × precio de la variedad (no es el ingreso real de cada empresa; los costos sí son los reales). Cosecha (tarifa de cada empresa) y corte e hilerado (tarifa por variedad) se descuentan lote por lote de la línea de labores mayor y el resto de la otra; si el lote dice «Cosecha incluida en labores = No», se suman. Los lotes con «Rinde ajustado = Sí» usan el rinde de referencia de su variedad (promedio sin esos lotes). Gastos fijos y de administración van fuera del margen bruto, como dato informativo. Rinde de indiferencia = gasto directo ÷ precio de la variedad de cada lote.</p>
     </section>
 
     <section class="panel" data-p="costos" hidden>
@@ -762,6 +766,14 @@ const RUBROS = [
   {k:"otros",n:"Otros",            f:r=>r.var+r.otr+r.gf+r.gv, art:"los otros gastos"}
 ];
 const GRUPOS = {empresa:{key:"empresa", s:"empresa", p:"empresas", art:"las empresas"}, subzona:{key:"subzona", s:"sub-zona", p:"sub-zonas", art:"las sub-zonas"}, zona:{key:"zona", s:"zona", p:"zonas", art:"las zonas"}, region:{key:"region", s:"región", p:"regiones", art:"las regiones"}};
+/* 03/12: poroto — vistas por variedad, grupo y cruces con variedad (criterios del comparativo de poroto).
+   Grupos: Mung; Negro; Color y alubia (colorado, cranberry, blanco/alubia). Si la base trae la columna Grupo, manda esa. */
+const GRUPO_VAR = {"MUNG":"Mung", "NEGRO":"Negro", "COLORADO":"Color y alubia", "CRANBERRY":"Color y alubia", "BLANCO":"Color y alubia", "ALUBIA":"Color y alubia"};
+Object.assign(GRUPOS, {variedad:{key:"variedad", s:"variedad", p:"variedades", art:"las variedades", por:1},
+  grupo:{key:"grupo", s:"grupo", p:"grupos", art:"los grupos", por:1},
+  empvar:{key:"empvar", s:"empresa × variedad", p:"empresas y variedades", art:"las combinaciones de empresa y variedad", por:1},
+  zonavar:{key:"zonavar", s:"sub-zona × variedad", p:"sub-zonas y variedades", art:"las combinaciones de sub-zona y variedad", por:1}});
+const GRUPO_POR = ["variedad", "grupo", "empvar", "zonavar"];
 const PROV = {"JUJUY":"Jujuy"};
 
 /* ---------- Utilidades ---------- */
@@ -777,7 +789,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ---------- Estado ---------- */
 const state = {cultivo:"Maíz", variedad:[], campana:[], region:[], zona:[], subzona:[], empresas:[], asesor:[], estab:"",
-  grupo:"subzona", margen:"mb", anon:true, mios:false, cotManual:null, cotModo:"hoja", tab:"margenes", sort:"mb", comp:"abs", wf:"__avg", simCot:null, simRend:0, lotQ:"", lotSort:{k:"empresa", d:1}, anBench:"total"};
+  grupoF:[], grupo:"subzona", margen:"mb", anon:true, mios:false, cotManual:null, cotModo:"hoja", tab:"margenes", sort:"mb", comp:"abs", wf:"__avg", simCot:null, simRend:0, lotQ:"", lotSort:{k:"empresa", d:1}, anBench:"total"};
 
 const ARTS = ["LOS","LAS","DEL","DE","LA","EL","Y"];
 const titleCase = e => String(e).split(/\s+/).map(w => (w.length <= 3 && !ARTS.includes(w)) ? w : w.charAt(0) + w.slice(1).toLowerCase()).join(" ");
@@ -797,11 +809,12 @@ const misSoloOn = () => !!state.mios && misMios().length > 0;
 const nmE = e => (!state.anon && REAL && REAL.emp[e]) ? titleCase(REAL.emp[e]) : (misRef(e) || `Empresa ${e}`);
 const nmEst = l => (!state.anon && REAL && REAL.est[l.empresa + "|" + l.estab]) ? REAL.est[l.empresa + "|" + l.estab] : `${nmE(l.empresa)} · Est. ${String(l.estab).replace(/^E/, "")}`;
 const nmLote = l => (!state.anon && REAL && REAL.lote[l.id]) ? REAL.lote[l.id] : `Lote ${l.id}`;
-const gname = g => state.grupo === "empresa" ? nmE(g) : g;
+const gname = g => state.grupo === "empresa" ? nmE(g) : state.grupo === "empvar" ? (([e, v]) => `${nmE(e)} · ${v}`)(String(g).split("|")) : state.grupo === "zonavar" ? String(g).replace("|", " · ") : g;
 const G = () => GRUPOS[state.grupo];
 
 const MSF = [
   {id:"fVariedad", k:"variedad", f:"variedad", all:"Todas", pl:"variedades", lab:v => v},
+  {id:"fGrupo", k:"grupoF", f:"grupo", all:"Todos", pl:"grupos", lab:v => v},
   {id:"fCampana", k:"campana", f:"campana", all:"Todas", pl:"campañas", lab:campLabel},
   {id:"fRegion", k:"region", f:"region", all:"Todas", pl:"regiones", lab:v => v},
   {id:"fZona", k:"zona", f:"zona", all:"Todas", pl:"zonas", lab:v => v},
@@ -862,8 +875,15 @@ function pairRows(lots, gkey){
       else if (P.cosDe === "both"){ r.lp -= P.cos/2; r.lc -= P.cos/2; } else if (P.cosDe) r[P.cosDe] -= P.cos;
       if (P.arrDe && P.arrDed) r[P.arrDe] -= P.arrDed;
       r.cos = P.cos;
-      r.cor = p.cu === "POROTO" ? (+P.cor || 0) : 0;
-      if (r.cor){ r.lp -= +P.corLp || 0; r.lc -= +P.corLc || 0; }
+      r.cor = 0; r.corHa = 0;
+      if (p.cu === "POROTO" && esPorotoLote()){ porotoLotes(p, P, r, ha); }
+      else if (p.cu === "POROTO"){
+        if (P.corV){ /* corte por variedad (02/12): lote por lote según su variedad */
+          let sLp = 0, sLc = 0;
+          p.lots.forEach(l => { const v = P.corV[norm(l.variedad)]; if (v && (+v.lp || +v.lc)){ sLp += (+v.lp || 0) * l.ha; sLc += (+v.lc || 0) * l.ha; r.corHa += +l.ha; } });
+          const cLp = ha ? sLp / ha : 0, cLc = ha ? sLc / ha : 0; r.cor = cLp + cLc; r.lp -= cLp; r.lc -= cLc;
+        } else { r.cor = +P.cor || 0; if (r.cor){ r.lp -= +P.corLp || 0; r.lc -= +P.corLc || 0; r.corHa = ha; } }
+      }
       if (!P.cosM) r.missing = true;
     } else { r.cos = 0; r.cor = 0; r.missing = true; }
     let aS = 0, aM = 0;
@@ -874,12 +894,41 @@ function pairRows(lots, gkey){
     return r;
   });
 }
+/* 03/12 — POROTO con los criterios del comparativo (Excel de poroto 25-26), lote por lote:
+   · cosecha = tarifa de la empresa (Configuración › Cosecha, propia + contratada); corte = tarifa de su variedad (Configuración › Corte),
+     salvo los lotes marcados «Hace corte e hilerado = No».
+   · si la cosecha está incluida en labores (por defecto), cosecha + corte se descuentan primero de la línea de labores MAYOR y el resto
+     de la otra, sin pasar del total de labores; si el lote dice «Cosecha incluida en labores = No», cosecha y corte se SUMAN.
+   · gastos fijos y de administración (columnas Gastos Fijos y Total costo admin.) quedan FUERA del gasto directo, como dato informativo.
+   · rinde de indiferencia = gasto directo de cada lote ÷ precio de SU variedad (promedio ponderado). */
+const esPorotoLote = () => true;
+function porotoLotes(p, P, r, ha){
+  const C = +P.cos || 0; let sLp = 0, sLc = 0, sCos = 0, sCor = 0, corHa = 0, sGfi = 0, sPi = 0, piHa = 0;
+  p.lots.forEach(l => {
+    const h = +l.ha || 0, LP = +l.lp || 0, LC = +l.lc || 0;
+    const v = P.corV ? P.corV[norm(l.variedad)] : null;
+    const K = (String(l.corSi) === "0") ? 0 : (v ? (+v.lp || 0) + (+v.lc || 0) : (P.corV ? 0 : (+P.cor || 0)));
+    const inc = String(l.cosInc) !== "0";
+    const S = inc ? Math.min(C + K, LP + LC) : 0;
+    let lpn, lcn;
+    if (LC >= LP){ lcn = LC - Math.min(S, LC); lpn = LP - Math.min(Math.max(S - LC, 0), LP); }
+    else { lpn = LP - Math.min(S, LP); lcn = LC - Math.min(Math.max(S - LP, 0), LC); }
+    sLp += lpn * h; sLc += lcn * h; sCos += C * h; sCor += K * h; if (K > 0) corHa += h;
+    const gfi = (+l.gfi || 0) + (+l.gf || 0); sGfi += gfi * h;
+    const gdL = lpn + lcn + C + K + (+l.tp || 0) + (+l.tc || 0) + ["sem","herb","ins","fung","fert","var","otr","gv"].reduce((s2, k) => s2 + (+l[k] || 0), 0);
+    const rend = +l.rend || 0, precio = rend > 0 ? lotIng(l) / rend : cotFor(norm(l.cultivo), l.campana, l.variedad) / 1000;
+    if (precio > 0){ sPi += gdL / precio * h; piHa += h; }
+  });
+  r.lp = ha ? sLp / ha : 0; r.lc = ha ? sLc / ha : 0; r.cos = ha ? sCos / ha : 0; r.cor = ha ? sCor / ha : 0; r.corHa = corHa;
+  r.gfi = ha ? sGfi / ha : 0; r.gf = 0; r.piL = piHa ? sPi / piHa : 0; r.porL = 1;
+}
 function agg(rows, label){
   const ha = sum(rows, r => r.ha);
   const o = {g:label, ha, nl:sum(rows, r => r.nl), n:new Set(rows.map(r => r.empresa)).size, subs:[...new Set(rows.map(r => r.sub))], arrM:rows.some(r => r.arrM) ? 1 : 0};
-  ["rend", ...COSTK, "cos", "cor", "arr", "ing"].forEach(k => o[k] = ha ? sum(rows, r => (r[k] || 0) * r.ha) / ha : 0);
-  const corHa = sum(rows, r => r.cor > 0 ? r.ha : 0);
-  o.corTar = corHa ? sum(rows, r => r.cor > 0 ? r.cor * r.ha : 0) / corHa : 0; o.corPct = ha ? corHa / ha : 0;
+  ["rend", ...COSTK, "cos", "cor", "arr", "ing", "gfi", "piL"].forEach(k => o[k] = ha ? sum(rows, r => (r[k] || 0) * r.ha) / ha : 0);
+  o.porL = rows.length && rows.every(r => r.porL) ? 1 : 0;
+  const corHa = sum(rows, r => r.corHa != null ? r.corHa : (r.cor > 0 ? r.ha : 0));
+  o.corTar = corHa ? sum(rows, r => (r.cor || 0) * r.ha) / corHa : 0; o.corPct = ha ? corHa / ha : 0;
   return o;
 }
 function finish(r, cot){
@@ -889,8 +938,8 @@ function finish(r, cot){
   r.tr = r.sem + r.herb + r.ins + r.fung + r.fert + r.var + r.otr + r.gf + r.gv;
   r.tins = r.sem + r.herb + r.ins + r.fung + r.fert + r.var; r.tog = r.otr + r.gf + r.gv;
   r.gd = r.tt + r.tr; r.mb = r.ing - r.gd; r.mbda = r.mb - r.arr;
-  r.pi = r.cot ? r.gd / r.cot * 1000 : 0; r.inc = r.rend ? r.pi / r.rend : 0;
-  r.pgi = r.ing ? r.gd / r.ing : 0;
+  r.pi = r.porL ? r.piL : (r.cot ? r.gd / r.cot * 1000 : 0); r.inc = r.rend ? r.pi / r.rend : 0;
+  r.pgi = r.ing ? r.gd / r.ing : 0; r.mn = r.mb - (r.gfi || 0);
   return r;
 }
 function compute(lots, grupo, cot){
@@ -1052,6 +1101,12 @@ function buildFocus(res){
   const peersLvl = compute(ref, f.lvl, cot).groups;
   const out = {f, name:focusName(f), F, T, benches:[], ins:[], P:[]};
   const cult = state.cultivo.toLowerCase();
+  /* 03/12 poroto: si lo analizado es de una sola variedad, se compara primero contra el promedio de esa variedad (como el Excel de poroto) */
+  if (esPoroto()){
+    const vs = [...new Set(lots.map(l => l.variedad).filter(Boolean))];
+    if (vs.length === 1){ const vl = ref.filter(l => l.variedad === vs[0]);
+      if (vl.length && vl.length !== lots.length) out.benches.push({k:"var", n:`Promedio ${vs[0].toLowerCase()}`, nl:`el promedio de ${vs[0].toLowerCase()}`, r:compute(vl, "empresa", cot).total}); }
+  }
   if (!allSame) out.benches.push({k:"total", n:"Total", nl:"el total", r:T});
   let S = null, sz = null;
   if (f.lvl === "empresa" && state.subzona.length === 1){
@@ -1183,7 +1238,7 @@ function renderFocus(fo){
   const hasB = bs.length > 0; $("anBrCard").hidden = !hasB;
   if (!bs.some(b => b.k === state.anBench)) state.anBench = bs.length ? bs[0].k : "total";
   $("segBench").hidden = bs.length < 2;
-  $("segBench").innerHTML = bs.map(b => `<button type="button" data-v="${b.k}" aria-pressed="${b.k === state.anBench}">${b.k === "total" ? "Contra el total" : "Contra la sub-zona"}</button>`).join("");
+  $("segBench").innerHTML = bs.map(b => `<button type="button" data-v="${b.k}" aria-pressed="${b.k === state.anBench}">${b.k === "total" ? "Contra el total" : b.k === "var" ? "Contra su variedad" : "Contra la sub-zona"}</button>`).join("");
 }
 function optBridge(fo, pal, pdf){
   const b = fo.benches.find(x => x.k === state.anBench) || fo.benches[0];
@@ -1344,7 +1399,9 @@ function renderFilters(){
       (top.length ? `<div class="mshead">Mis clientes</div>` + top.map(item).join("") + `<div class="mshead">Otras empresas</div>` + vals.filter(v => !mios.has(v)).map(item).join("") : vals.map(item).join(""));
     $(m.id + "Sum").textContent = !sel.length ? m.all : sel.length === 1 ? m.lab(sel[0]) : `${sel.length} ${m.pl}`;
   }
-  $("fVariedadBox").hidden = !esPoroto();
+  $("fVariedadBox").hidden = !esPoroto(); $("fGrupoBox").hidden = !esPoroto(); if ($("porNote")) $("porNote").hidden = !esPoroto();
+  if (!esPoroto() && GRUPO_POR.includes(state.grupo)) state.grupo = "subzona";
+  document.querySelectorAll("#segGrupo button.solo-por").forEach(b => b.hidden = !esPoroto());
   const ests = [...new Map(base.filter(l => !state.empresas.length || state.empresas.includes(l.empresa)).map(l => [l.empresa + "|" + l.estab, l])).values()];
   ests.sort((a,b) => nmEst(a).localeCompare(nmEst(b), "es"));
   $("fEstab").innerHTML = `<option value="">Todos</option>` + ests.map(l => { const k = l.empresa + "|" + l.estab; return `<option value="${esc(k)}"${k === state.estab ? " selected" : ""}>${esc(nmEst(l))}</option>`; }).join("");
@@ -1368,7 +1425,15 @@ function headerTexts(res){
   return {eyebrow:`Campaña ${camp}` + (provs.length ? ` · ${provs.join(" y ")}` : ""), title:`${state.cultivo}: comparativo de márgenes brutos`, camp, provs};
 }
 const RUB_COR = {k:"cor", n:"Corte e hilerado", f:r=>r.cor || 0, art:"el corte e hilerado"};
-function syncRubros(){ const i = RUBROS.indexOf(RUB_COR); if (esPoroto() && i < 0) RUBROS.splice(RUBROS.findIndex(x => x.k === "cos") + 1, 0, RUB_COR); else if (!esPoroto() && i >= 0) RUBROS.splice(i, 1); }
+const RUB_FITO = {k:"fito", n:"Fitosanitarios", f:r=>r.herb + r.ins + r.fung, art:"los fitosanitarios"};
+let RUB_FITO_SAVED = null;
+function syncRubros(){
+  const fi = RUBROS.indexOf(RUB_FITO);
+  if (esPoroto() && fi < 0){ const i0 = RUBROS.findIndex(x => x.k === "herb"); RUB_FITO_SAVED = RUBROS.filter(x => ["herb","ins","fung"].includes(x.k)); for (const x of RUB_FITO_SAVED) RUBROS.splice(RUBROS.indexOf(x), 1); RUBROS.splice(i0, 0, RUB_FITO); }
+  else if (!esPoroto() && fi >= 0 && RUB_FITO_SAVED){ RUBROS.splice(fi, 1, ...RUB_FITO_SAVED); }
+  syncRubrosCor();
+}
+function syncRubrosCor(){ const i = RUBROS.indexOf(RUB_COR); if (esPoroto() && i < 0) RUBROS.splice(RUBROS.findIndex(x => x.k === "cos") + 1, 0, RUB_COR); else if (!esPoroto() && i >= 0) RUBROS.splice(i, 1); }
 function render(){
   if (!DATA){ return; }
   syncRubros();
@@ -1454,20 +1519,25 @@ function renderTab(){
 }
 function crossFilter(g){
   const k = state.grupo;
+  if (k === "grupo"){ state.grupoF = (state.grupoF.length === 1 && state.grupoF[0] === g) ? [] : [g]; toast(`Filtro: ${g}`); render(); return; }
+  if (k === "empvar" || k === "zonavar"){ const [a, v] = String(g).split("|"), fk = k === "empvar" ? "empresas" : "subzona";
+    const on = state[fk].length === 1 && state[fk][0] === a && state.variedad.length === 1 && state.variedad[0] === v;
+    state[fk] = on ? [] : [a]; state.variedad = on ? [] : [v]; toast(`Filtro: ${gname(g)}`); render(); return; }
   if (k === "empresa") state.empresas = (state.empresas.length === 1 && state.empresas[0] === g) ? [] : [g];
   else state[k] = (state[k].length === 1 && state[k][0] === g) ? [] : [g];
   toast(`Filtro: ${gname(g)}`);
   render();
 }
-const tRows = () => TROWS.filter(r => (state.margen === "mbda" || (r[0] !== "arr" && r[0] !== "mbda")) && (esPoroto() || !String(r[3] || "").includes("poroto")));
+const tRows = () => TROWS.filter(r => (state.margen === "mbda" || (r[0] !== "arr" && r[0] !== "mbda")) && (esPoroto() || !String(r[3] || "").includes("poroto")) && !(esPoroto() && String(r[3] || "").includes("nopor")));
 const TROWS = [
-  ["sec","Producción"], ["rend","Rendimiento (kg/ha)",0], ["cot","Cotización (u$s/tn)",2], ["ha","Has",1],
+  ["sec","Producción"], ["rend","Rendimiento (kg/ha)",0], ["cot","Cotización (u$s/tn)",2], ["ha","Has",1], ["nl","Cantidad de lotes",0,"poroto"], ["n","Cantidad de empresas",0,"poroto"],
   ["sec","u$s / ha"], ["ing","INGRESOS",1,"tot"],
   ["lp","Labores Propias",1], ["lc","Labores Contratadas",1], ["tp","Tareas Propias",1], ["tc","Tareas Contratistas",1], ["cos","Cosecha",1], ["cor","Corte e hilerado",1,"poroto"], ["corTar","Corte e hilerado: tarifa de quienes lo hacen",1,"poroto sub"], ["corPct","Corte e hilerado: % de superficie",1,"poroto sub"], ["tt","TOTAL TAREAS",1,"tot"],
   ["sem","Semillas",1], ["herb","Herbicidas",1], ["ins","Insecticidas",1], ["fung","Fungicidas",1], ["fert","Fertilizantes",1], ["var","Varios",1], ["tins","TOTAL INSUMOS",1,"tot insnew"],
-  ["otr","Otros",1], ["gf","Gastos Fijos",1], ["gv","Gastos Variables",1], ["tog","TOTAL OTROS GASTOS",1,"tot insnew"],
+  ["otr","Otros",1], ["gf","Gastos Fijos",1,"nopor"], ["gv","Gastos Variables",1], ["tog","TOTAL OTROS GASTOS",1,"tot insnew"],
   ["gd","GASTOS DIRECTOS",1,"tot"], ["mb","MARGEN BRUTO",1,"key"], ["arr","ARRIENDO",1], ["mbda","MARGEN BRUTO DESPUÉS DE ARRIENDO",1,"key"],
-  ["sec","Indicadores"], ["pi","Pto. de Indiferencia (kg/ha)",0], ["inc","% Incidencia","pct"]
+  ["sec","Indicadores"], ["pi","Pto. de Indiferencia (kg/ha)",0], ["inc","% Incidencia","pct"], ["pgi","% Gastos directos / Ingreso","pct","poroto"],
+  ["gfi","Gastos fijos / administración (informativo)",1,"poroto"], ["mn","MARGEN NETO DE GASTOS FIJOS",1,"key poroto"]
 ];
 function sortedGroups(res){
   const g = res.groups.slice();
@@ -1484,7 +1554,7 @@ function renderTable(){
   h += `</thead><tbody>`;
   for (const [k, label, d, cls] of tRows()){
     if (k === "sec"){ h += `<tr class="sec"><td>${label}</td><td colspan="${cols.length + 1}"></td></tr>`; continue; }
-    const cc = r => { if (k !== "mb" && k !== "mbda") return ""; const v = r[k]; return v < 0 ? "cell-bad neg" : (v >= avg[k] ? "cell-good" : "cell-warn"); };
+    const cc = r => { if (k !== "mb" && k !== "mbda" && k !== "mn") return ""; const v = r[k]; return v < 0 ? "cell-bad neg" : (v >= avg[k] ? "cell-good" : "cell-warn"); };
     h += `<tr class="${cls || ""}"><td>${label}</td><td class="avg">${cellVal(avg, k, d)}</td>${cols.map(c => `<td class="${cc(c)}">${cellVal(c, k, d)}</td>`).join("")}</tr>`;
   }
   $("mbTable").innerHTML = h + "</tbody>";
@@ -1568,8 +1638,8 @@ function renderLots(){
   const cols = [["lote","Lote","t"],["empresa","Empresa","t"],["estab","Establecimiento","t"],["subzona","Sub-zona","t"],["asesor","Asesor","t"],["ha","Sup. (ha)"],["rend","Rinde (kg/ha)"],["ing","Ingreso (u$s/ha)"],["gb","Gasto base (u$s/ha)"],["mg","Diferencia (u$s/ha)"]];
   const s = state.lotSort;
   $("lotTable").innerHTML = `<thead><tr>${cols.map(([k, l, t]) => `<th class="${t || ""}" data-k="${k}" scope="col" aria-sort="${s.k === k ? (s.d > 0 ? "ascending" : "descending") : "none"}">${l}${s.k === k ? (s.d > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead><tbody>` +
-    rows.map(r => `<tr><td class="t">${esc(r.lote)}</td><td class="t">${esc(r.empresa)}</td><td class="t">${esc(r.estab)}</td><td class="t">${esc(r.subzona)}</td><td class="t">${esc(r.asesor)}</td><td>${fmt(r.ha,1)}</td><td>${r.rend ? fmt(r.rend) : "–"}</td><td>${fmt(r.ing)}</td><td>${fmt(r.gb)}</td><td class="${r.mg < 0 ? "neg" : ""}">${fmt(r.mg)}</td></tr>`).join("") + "</tbody>";
-  $("lotCount").textContent = `${rows.length} de ${RES.lots.length} lotes`;
+    rows.map(r => `<tr><td class="t">${esc(r.lote)}</td><td class="t">${esc(r.empresa)}</td><td class="t">${esc(r.estab)}</td><td class="t">${esc(r.subzona)}</td><td class="t">${esc(r.asesor)}</td><td>${fmt(r.ha,1)}</td><td>${r.rend ? fmt(r.rend) : "–"}${+r.l.aj ? `<span class="ajm" title="Rinde ajustado: se usa el rinde de referencia de la variedad. Registrado: ${fmt(+r.l.rendReg || 0)} kg/ha"> *<small> (reg. ${fmt(+r.l.rendReg || 0)})</small></span>` : ""}</td><td>${fmt(r.ing)}</td><td>${fmt(r.gb)}</td><td class="${r.mg < 0 ? "neg" : ""}">${fmt(r.mg)}</td></tr>`).join("") + "</tbody>";
+  $("lotCount").textContent = `${rows.length} de ${RES.lots.length} lotes` + (rows.some(r => +r.l.aj) ? " · * rinde ajustado al de referencia de su variedad (entre paréntesis, el registrado)" : "");
 }
 
 /* ---------- Descargas ---------- */
@@ -1780,7 +1850,7 @@ function bind(){
   on("btnUnlockCancel", "click", () => { $("unlock").hidden = true; $("fPass").value = ""; });
   bindExtra();
   mbDragSetup(); try { document.fonts.ready.then(mbStickyMeasure); } catch(e){}
-  on("btnClear", "click", () => { Object.assign(state, {variedad:[], campana:[], region:[], zona:[], subzona:[], empresas:[], asesor:[], estab:"", simCot:null, simRend:0}); render(); toast("Filtros limpios"); });
+  on("btnClear", "click", () => { Object.assign(state, {variedad:[], grupoF:[], campana:[], region:[], zona:[], subzona:[], empresas:[], asesor:[], estab:"", simCot:null, simRend:0}); render(); toast("Filtros limpios"); });
   on("btnPdf", "click", buildPdf);
   on("btnCsv", "click", () => saveFile(fileBase() + "_cuadro.csv", csvCuadro()));
   on("tabs", "click", e => { const b = e.target.closest("button"); if (!b) return; state.tab = b.dataset.t; renderTab(); });
@@ -1799,7 +1869,7 @@ function bind(){
 /* ---------- Carga de datos y actualización desde Drive ---------- */
 function loadData(d){
   DATA = d; HAY_ING = (d.k || []).includes("ing");
-  LOTS = d.r.map(a => { const o = {}; d.k.forEach((k, i) => o[k] = a[i]); return o; });
+  LOTS = d.r.map(a => { const o = {}; d.k.forEach((k, i) => o[k] = a[i]); if (o.variedad){ o.grupo = o.grupo || GRUPO_VAR[norm(o.variedad)] || o.variedad; o.empvar = o.empresa + "|" + o.variedad; o.zonavar = o.subzona + "|" + o.variedad; } return o; });
   LOTS.forEach((l, i) => l._i = i);
   PARAMS = d.params || {}; PARAMS0 = JSON.parse(JSON.stringify(PARAMS)); ARR = d.arr || {}; COT = d.cot || {}; REFS = {}; /* 19/11: los nombres generales del servidor ya no se usan (cada asesor configura los suyos) */ AVISOS = d.avisos || [];
   EMP_SUB = new Map(); LOTS.forEach(l => { if (!EMP_SUB.has(l.empresa)) EMP_SUB.set(l.empresa, new Set()); EMP_SUB.get(l.empresa).add(l.subzona); });
@@ -1864,7 +1934,7 @@ function endSession(msg){
 function admDraftFrom(priv){
   const d = {}; (priv.admin || []).forEach(a => { d[a.code] = {ref:a.ref || "", visible:!!a.visible, arr:Object.fromEntries(a.camps.map(c => [c.campana + "|" + c.subzona, c.manual == null ? "" : String(c.manual)])),
     cos:Object.fromEntries((a.cos || []).map(c => [cosKey(c), {lp:c.mlp == null ? "" : String(c.mlp), lc:c.mlc == null ? "" : String(c.mlc)}])),
-    cor:Object.fromEntries((a.cor || []).map(c => [c.campana, {lp:c.mlp == null ? "" : String(c.mlp), lc:c.mlc == null ? "" : String(c.mlc)}]))}; });
+    cor:Object.fromEntries((a.cor || []).map(c => [corKey(c), {lp:c.mlp == null ? "" : String(c.mlp), lc:c.mlc == null ? "" : String(c.mlc)}]))}; });
   return d;
 }
 function admOriginal(code){ const a = REAL.admin.find(x => x.code === code); return a; }
@@ -1872,7 +1942,7 @@ function admDirty(code){
   const a = admOriginal(code), d = ADM_DRAFT[code]; if (!a || !d) return false;
   if ((a.ref || "") !== d.ref || !!a.visible !== d.visible) return true;
   if ((a.cos || []).some(c => { const x = d.cos[cosKey(c)] || {lp:"", lc:""}; return (c.mlp == null ? "" : String(c.mlp)) !== x.lp || (c.mlc == null ? "" : String(c.mlc)) !== x.lc; })) return true;
-  if ((a.cor || []).some(c => { const x = d.cor[c.campana] || {lp:"", lc:""}; return (c.mlp == null ? "" : String(c.mlp)) !== x.lp || (c.mlc == null ? "" : String(c.mlc)) !== x.lc; })) return true;
+  if ((a.cor || []).some(c => { const x = d.cor[corKey(c)] || {lp:"", lc:""}; return (c.mlp == null ? "" : String(c.mlp)) !== x.lp || (c.mlc == null ? "" : String(c.mlc)) !== x.lc; })) return true;
   return a.camps.some(c => (c.manual == null ? "" : String(c.manual)) !== d.arr[c.campana + "|" + c.subzona]);
 }
 /* Cosecha por campaña: propia (se resta de Labores Propias) y contratada (de Labores Contratadas). Devuelve el problema o "". */
@@ -1898,13 +1968,14 @@ function corProblema(c, xc, xk){
 }
 function corCell(a, d){
   if (!(a.cor || []).length) return `<span class="note">No tiene poroto</span>`;
-  return a.cor.map(c => { const x = d.cor[c.campana] || {lp:"", lc:""}, err = corProblema(c, corCos(a, c.campana, d), x), tot = (+x.lp || 0) + (+x.lc || 0);
-    const inp = (de, nom) => `<label class="cosf">${nom}<input type="number" step="0.01" min="0" max="1000" data-f="cor" data-t="${de}" data-c="${esc(c.campana)}" value="${esc(x[de])}" placeholder="0" aria-label="Corte ${nom.toLowerCase()} ${esc(a.code)} ${esc(c.campana)}"></label>`;
-    return `<div class="cosrow${err ? " bad" : ""}"><b>${esc(campLabel(c.campana))}</b>${inp("lp", "Propio")}${inp("lc", "Contratado")}</div>
+  return a.cor.map(c => { const k = corKey(c), x = d.cor[k] || {lp:"", lc:""}, err = corProblema(c, corCos(a, c.campana, d), x), tot = (+x.lp || 0) + (+x.lc || 0);
+    const inp = (de, nom) => `<label class="cosf">${nom}<input type="number" step="0.01" min="0" max="1000" data-f="cor" data-t="${de}" data-c="${esc(k)}" value="${esc(x[de])}" placeholder="0" aria-label="Corte ${nom.toLowerCase()} ${esc(a.code)} ${esc(c.variedad || "sin variedad")} ${esc(c.campana)}"></label>`;
+    return `<div class="cosrow${err ? " bad" : ""}"><b>${esc(campLabel(c.campana))}<span class="cult">${esc(c.variedad || "(sin variedad)")}</span></b>${inp("lp", "Propio")}${inp("lc", "Contratado")}</div>
       <span class="coserr"${err ? "" : " hidden"}>${esc(err)}</span>
-      <span class="cosinfo">${x.lp === "" && x.lc === "" ? "Sin cargar: cosecha directa (corte 0)" : `Corte total ${fmt(tot, 2)}`}</span>`; }).join("");
+      <span class="cosinfo">Labores propias ${fmt(c.lp, 2)} · contratadas ${fmt(c.lc, 2)} · ${x.lp === "" && x.lc === "" ? "Sin cargar: cosecha directa (corte 0)" : `Corte total ${fmt(tot, 2)}`}</span>`; }).join("");
 }
 const cosKey = c => c.campana + "|" + (c.cultivo || "");
+const corKey = c => c.campana + "|" + norm(c.variedad || "");
 const cultLabel = cu => { const n = norm(cu); return CULTIVOS.find(x => norm(x) === n) || titleCase(String(cu || "")); };
 const cosGen = c => (c.glp != null || c.glc != null) ? {lp:+c.glp || 0, lc:+c.glc || 0} : null;
 const cosGenOk = c => { const g = cosGen(c); return !!g && g.lp <= c.lp + 0.01 && g.lc <= c.lc + 0.01; };
@@ -1940,14 +2011,14 @@ function renderAdmin(){
   if (!ADM_DRAFT) ADM_DRAFT = admDraftFrom(REAL);
   REAL.admin.forEach(a => { if (!ADM_DRAFT[a.code]) ADM_DRAFT[a.code] = admDraftFrom({admin:[a]})[a.code]; });
   const rows = REAL.admin.slice().filter(a => typeof admPasa !== "function" || admPasa(a)).filter(a => typeof cfgPasa !== "function" || cfgPasa(a)).sort((x, y) => x.code.localeCompare(y.code, "es"));
-  $("admTable").innerHTML = `<thead><tr><th>Código</th><th>Empresa (nombre real)</th><th class="c-arr">Arriendo u$s/ha por campaña y sub-zona</th><th class="c-cos">Cosecha u$s/ha por campaña</th><th class="c-cor">Corte e hilerado u$s/ha por campaña <span class="nuevo">solo poroto</span></th><th>Última modificación</th></tr></thead><tbody>` +
+  $("admTable").innerHTML = `<thead><tr><th>Código</th><th>Empresa (nombre real)</th><th class="c-arr">Arriendo u$s/ha por campaña y sub-zona</th><th class="c-cos">Cosecha u$s/ha por campaña</th><th class="c-cor">Corte e hilerado u$s/ha por campaña y variedad <span class="nuevo">solo poroto</span></th><th>Última modificación</th></tr></thead><tbody>` +
     rows.map(a => { const d = ADM_DRAFT[a.code]; const same = d.visible && (!d.ref.trim() || norm(d.ref) === norm(a.nombre));
       return `<tr data-code="${esc(a.code)}" class="${admDirty(a.code) ? "dirty" : ""}">
       <td class="code">${esc(a.code)}</td><td>${esc(titleCase(a.nombre))}<div class="note">${esc(subsOf(a.code))}</div></td>
       <td class="c-arr">${a.camps.map(c => { const key = c.campana + "|" + c.subzona; return `<div class="camp"><b>${esc(campLabel(c.campana))}</b><span class="sz">${esc(c.subzona || "–")}</span><input type="number" step="0.01" min="0" max="1000" data-f="arr" data-c="${esc(key)}" value="${esc(d.arr[key])}" placeholder="${c.hoja == null ? "sin dato" : fmt(c.hoja, 2)}" aria-label="Arriendo manual ${esc(a.code)} ${esc(c.campana)} ${esc(c.subzona)}"><span class="hoja">Hoja: ${c.hoja == null ? "–" : fmt(c.hoja, 2)}</span></div>`; }).join("")}
         <div class="note">Vacío = usa la hoja · 0 = sin arriendo</div></td>
       <td class="c-cos">${cosCell(a, d)}<div class="note">Cada una se resta de su labor; la fila Cosecha muestra la suma</div></td>
-      <td class="c-cor">${corCell(a, d)}${(a.cor || []).length ? `<div class="note">Se resta de la labor, igual que la cosecha. Solo afecta los lotes de poroto.</div>` : ""}</td>
+      <td class="c-cor">${corCell(a, d)}${(a.cor || []).length ? `<div class="note">Se resta de la labor, igual que la cosecha. Cada valor afecta solo los lotes de poroto de esa variedad.</div>` : ""}</td>
       <td class="note">${esc(a.mod || "–")}${a.por ? "<br>" + esc(a.por) : ""}</td></tr>`; }).join("") + (rows.length ? "" : `<tr><td colspan="6" class="note">${typeof cfgVacio === "function" ? cfgVacio() : "No hay empresas."}</td></tr>`) + `</tbody>`;
   $("admFiles").innerHTML = (REAL.archivos || []).map(f => `<li>Archivo ${f.n}: ${esc(f.nombre)} · modificado el ${esc(fdt(f.fecha))}</li>`).join("") +
     (REAL.rechazados || []).map(f => `<li style="color:var(--bad)">No se pudo usar «${esc(f.file)}»: ${esc(f.msgs.join(" "))}</li>`).join("");
@@ -1967,8 +2038,11 @@ function admApplyPreview(){
     const cu = norm(c.cultivo), k = a.code + "|" + cu + "|" + c.campana, base = PARAMS0[k] || {cos:0, cosDe:null, arrDed:0, arrDe:null};
     const e = cosEfectiva(c, x);
     PARAMS[k] = !e ? {...base, cos:0, cosDe:null, cosLp:0, cosLc:0, cosM:0} : {...base, cos:e.lp + e.lc, cosDe:"split", cosLp:e.lp, cosLc:e.lc, cosM:1};
-    if (cu === "POROTO"){ const ac = (a.cor || []).find(q => q.campana === c.campana), y = ADM_DRAFT[a.code].cor[c.campana] || {lp:"", lc:""};
-      if (ac && !corProblema(ac, e, y)){ const cp = +y.lp || 0, cc = +y.lc || 0; Object.assign(PARAMS[k], {cor:cp + cc, corLp:cp, corLc:cc}); } }
+    if (cu === "POROTO"){ /* corte por variedad: se arma corV con lo cargado (si es válido) */
+      const corV = {}; (a.cor || []).filter(q => q.campana === c.campana).forEach(ac => {
+        const y = ADM_DRAFT[a.code].cor[corKey(ac)] || {lp:"", lc:""};
+        if (!corProblema(ac, e, y) && (+y.lp || +y.lc)) corV[norm(ac.variedad || "")] = {lp:+y.lp || 0, lc:+y.lc || 0}; });
+      PARAMS[k].corV = corV; }
   }));
   render();
 }
@@ -1999,10 +2073,10 @@ function bindExtra(){
     const cambios = REAL.admin.filter(a => admDirty(a.code)).map(a => { const d = ADM_DRAFT[a.code];
       return {code:a.code, ref:d.ref.trim(), visible:d.visible, arr:Object.fromEntries(Object.entries(d.arr).map(([k, v]) => [k, v === "" ? null : +v])), antes:Object.fromEntries(a.camps.map(c => [c.campana + "|" + c.subzona, c.manual])),
         cos:Object.fromEntries((a.cos || []).map(c => { const x = d.cos[cosKey(c)] || {lp:"", lc:""}; return [cosKey(c), {lp:x.lp === "" ? null : +x.lp, lc:x.lc === "" ? null : +x.lc}]; })),
-        cor:Object.fromEntries((a.cor || []).map(c => { const x = d.cor[c.campana] || {lp:"", lc:""}; return [c.campana, {lp:x.lp === "" ? null : +x.lp, lc:x.lc === "" ? null : +x.lc}]; }))}; });
+        cor:Object.fromEntries((a.cor || []).map(c => { const x = d.cor[corKey(c)] || {lp:"", lc:""}; return [corKey(c), {lp:x.lp === "" ? null : +x.lp, lc:x.lc === "" ? null : +x.lc}]; }))}; });
     if (!cambios.length){ $("admMsg").textContent = "No hay cambios para guardar."; return; }
     const badCos = REAL.admin.flatMap(a => (a.cos || []).filter(c => cosProblema(c, ADM_DRAFT[a.code].cos[cosKey(c)])).map(c => `${a.code} ${cultLabel(c.cultivo)} ${campLabel(c.campana)} (${cosProblema(c, ADM_DRAFT[a.code].cos[cosKey(c)])})`));
-    const badCor = REAL.admin.flatMap(a => (a.cor || []).filter(c => corProblema(c, corCos(a, c.campana), ADM_DRAFT[a.code].cor[c.campana])).map(c => `${a.code} ${campLabel(c.campana)} (${corProblema(c, corCos(a, c.campana), ADM_DRAFT[a.code].cor[c.campana])})`));
+    const badCor = REAL.admin.flatMap(a => (a.cor || []).filter(c => corProblema(c, corCos(a, c.campana), ADM_DRAFT[a.code].cor[corKey(c)])).map(c => `${a.code} ${c.variedad || "(sin variedad)"} ${campLabel(c.campana)} (${corProblema(c, corCos(a, c.campana), ADM_DRAFT[a.code].cor[corKey(c)])})`));
     if (badCor.length){ $("admMsg").textContent = "Revisá el corte e hilerado de " + badCor.join("; ") + " No se guardó nada."; return; }
     if (badCos.length){ $("admMsg").textContent = "Revisá la cosecha de " + badCos.join("; ") + " No se guardó nada."; return; }
     const bad = cambios.flatMap(c => Object.entries(c.arr).filter(([k, v]) => v != null && !(v >= 0 && v <= 1000)).map(([k]) => `${c.code} ${k.replace("|", " · ")}`));
@@ -2342,7 +2416,7 @@ function prefClean(p){
   const arr = v => Array.isArray(v) ? v.map(String).filter(Boolean) : [];
   const o = {cultivo: typeof p.cultivo === "string" && p.cultivo ? p.cultivo : PREF_DEF.cultivo,
     campana:arr(p.campana), region:arr(p.region), zona:arr(p.zona), subzona:arr(p.subzona),
-    grupo:["empresa","subzona","zona","region"].includes(p.grupo) ? p.grupo : PREF_DEF.grupo,
+    grupo:["empresa","subzona","zona","region"].concat(GRUPO_POR).includes(p.grupo) ? p.grupo : PREF_DEF.grupo,
     margen:["mb","mbda"].includes(p.margen) ? p.margen : PREF_DEF.margen,
     cot:["hoja","ing"].includes(p.cot) ? p.cot : PREF_DEF.cot, clientes:p.clientes === "mios" ? "mios" : "todos"};
   if (o.campana.includes(ULT)) o.campana = [ULT];
@@ -2608,11 +2682,11 @@ a.addEventListener("click",function(e){if(a.classList.contains("open")&&(e.targe
   const sec = document.querySelector("section.filters"), bar = $("fpin"); if (!sec || !bar) return;
   const sent = document.createElement("div"); sec.after(sent);
   let floating = false, ph = null, visible = false;
-  const lbl = {empresa:"Empresa", subzona:"Sub-zona", zona:"Zona", region:"Región"};
+  const lbl = {empresa:"Empresa", subzona:"Sub-zona", zona:"Zona", region:"Región", variedad:"Variedad", grupo:"Grupo", empvar:"Empresa × variedad", zonavar:"Sub-zona × variedad"};
   const many = (arr, pl, lab) => !arr.length ? "Todas" : arr.length === 1 ? lab(arr[0]) : `${arr.length} ${pl}`;
   function chips(){
     const c = [];
-    if (typeof esPoroto === "function" && esPoroto()) c.push(["Variedad", many(state.variedad || [], "variedades", v => v), (state.variedad || []).length]);
+    if (typeof esPoroto === "function" && esPoroto()){ c.push(["Variedad", many(state.variedad || [], "variedades", v => v), (state.variedad || []).length]); if ((state.grupoF || []).length) c.push(["Grupo", many(state.grupoF, "grupos", v => v), 1]); }
     c.push(["Campaña", many(state.campana, "campañas", campLabel), state.campana.length]);
     if (state.region.length) c.push(["Región", many(state.region, "regiones", v => v), 1]);
     if (state.zona.length) c.push(["Zona", many(state.zona, "zonas", v => v), 1]);
@@ -2667,7 +2741,7 @@ const CFG_TXT = {
   nombres:"Solo para vos: se guarda en este navegador. Marcá tus clientes, poneles un nombre de referencia y elegí si se muestra al público.",
   cosecha:"Vale para todos (necesita la clave). Por campaña: la propia se resta de Labores Propias y la contratada de Labores Contratadas.",
   arriendo:"Vale para todos (necesita la clave). Por campaña y sub-zona. Vacío = usa la hoja del Excel · 0 = sin arriendo.",
-  corte:"Vale para todos (necesita la clave). Solo aparecen las empresas con poroto. El propio se resta de Labores Propias y el contratado de Labores Contratadas, igual que la cosecha."
+  corte:"Vale para todos (necesita la clave). Solo aparecen las empresas con poroto, con una fila por campaña y variedad. El propio se resta de Labores Propias y el contratado de Labores Contratadas, igual que la cosecha."
 };
 const CFG_ADM = {cosecha:1, arriendo:1, corte:1};
 function cfgPasa(a){
