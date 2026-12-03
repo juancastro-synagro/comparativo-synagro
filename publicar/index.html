@@ -145,6 +145,9 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 .mb-table thead th{background:var(--navy);color:#fff;font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.02em}
 .mb-table thead th:first-child{background:var(--navy)}
 .mb-table thead tr.zone th{background:var(--panel-2);color:var(--muted);font-family:var(--body);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.mb-table thead tr.zone.var th{background:var(--navy-soft);color:var(--navy);font-weight:700;font-size:13px;text-transform:none;letter-spacing:0}
+:root[data-theme="dark"] .mb-table thead tr.zone.var th{color:var(--fg)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mb-table thead tr.zone.var th{color:var(--fg)}}
 :root[data-theme="dark"] .mb-table thead th{color:#11141B}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mb-table thead th{color:#11141B}}
 :root[data-theme="dark"] .mb-table thead tr.zone th{color:var(--muted)}
@@ -811,6 +814,11 @@ const nmEst = l => (!state.anon && REAL && REAL.est[l.empresa + "|" + l.estab]) 
 const nmLote = l => (!state.anon && REAL && REAL.lote[l.id]) ? REAL.lote[l.id] : `Lote ${l.id}`;
 const gname = g => state.grupo === "empresa" ? nmE(g) : state.grupo === "empvar" ? (([e, v]) => `${nmE(e)} · ${v}`)(String(g).split("|")) : state.grupo === "zonavar" ? String(g).replace("|", " · ") : g;
 const G = () => GRUPOS[state.grupo];
+/* 03/12: en los cruces con variedad, el encabezado muestra arriba la empresa o sub-zona y debajo la variedad */
+const esCruce = () => state.grupo === "empvar" || state.grupo === "zonavar";
+const gTop = g => !esCruce() ? gname(g) : state.grupo === "empvar" ? nmE(String(g).split("|")[0]) : String(g).split("|")[0];
+const gVar = g => String(g).split("|")[1] || "";
+const gHead = () => esCruce() ? (state.grupo === "empvar" ? "Empresa" : "Sub-zona") : cap(G().s);
 
 const MSF = [
   {id:"fVariedad", k:"variedad", f:"variedad", all:"Todas", pl:"variedades", lab:v => v},
@@ -1549,7 +1557,8 @@ function cellVal(r, k, d){ const v = r[k];
   if (k === "corPct") return v ? pct(v, 1) : "–"; if (d === "pct") return pct(v, 0); if (k === "arr"){ if (!v && !r.arrM) return "–"; return fmt(v, d) + (r.arrM ? "*" : ""); } return fmt(v, d); }
 function renderTable(){
   const res = RES; const cols = sortedGroups(res); const avg = res.total;
-  let h = `<thead><tr><th scope="col">${cap(G().s)}</th><th scope="col" class="avg">Promedio general</th>${cols.map(c => `<th scope="col">${esc(gname(c.g))}</th>`).join("")}</tr>`;
+  let h = `<thead><tr><th scope="col">${esc(gHead())}</th><th scope="col" class="avg">Promedio general</th>${cols.map(c => `<th scope="col">${esc(gTop(c.g))}</th>`).join("")}</tr>`;
+  if (esCruce()) h += `<tr class="zone var"><th>Variedad</th><th class="avg"></th>${cols.map(c => `<th>${esc(gVar(c.g))}</th>`).join("")}</tr>`;
   if (state.grupo === "empresa") h += `<tr class="zone"><th>Sub-zona</th><th class="avg"></th>${cols.map(c => `<th>${esc(c.subs.join(" / "))}</th>`).join("")}</tr>`;
   h += `</thead><tbody>`;
   for (const [k, label, d, cls] of tRows()){
@@ -1661,7 +1670,8 @@ async function saveFile(filename, data){
 }
 function csvCuadro(){
   const cols = sortedGroups(RES);
-  const lines = [[cap(G().s), "Promedio general", ...cols.map(c => gname(c.g))]];
+  const lines = [[gHead(), "Promedio general", ...cols.map(c => gTop(c.g))]];
+  if (esCruce()) lines.push(["Variedad", "", ...cols.map(c => gVar(c.g))]);
   if (state.grupo === "empresa") lines.push(["Sub-zona", "", ...cols.map(c => c.subs.join(" / "))]);
   for (const [k, label, d] of tRows()){ if (k === "sec") continue; lines.push([label, cellVal(RES.total, k, d), ...cols.map(c => cellVal(c, k, d))]); }
   return "﻿" + lines.map(l => l.map(x => `"${String(x).replace(/"/g, '""')}"`).join(";")).join("\r\n");
@@ -1753,8 +1763,9 @@ async function buildPdf(){
     y = para(`Réplica del cuadro de la planilla, calculado desde la base de cultivos. Valores en u$s/ha salvo indicación.`, y, {size:9.5, color:MUT});
     const cols = sortedGroups(res); const per = 6;
     for (let c0 = 0; c0 < cols.length; c0 += per){
-      const chunk = cols.slice(c0, c0 + per); y = ensure(y, (state.grupo === "empresa" ? 30 : 16) * 13.6);
-      const head = [[cap(g.s), "Promedio", ...chunk.map(c => gname(c.g))]];
+      const chunk = cols.slice(c0, c0 + per); y = ensure(y, (state.grupo === "empresa" ? 30 : 16) * 13.6 + (esCruce() ? 2 * 13.6 : 0));
+      const head = [[gHead(), "Promedio", ...chunk.map(c => gTop(c.g))]];
+      if (esCruce()) head.push(["Variedad", "", ...chunk.map(c => gVar(c.g))]);
       if (state.grupo === "empresa") head.push(["Sub-zona", "", ...chunk.map(c => c.subs.join(" / "))]);
       const body = tRows().filter(r => r[0] !== "sec").map(([k, label, d, cls]) => ({k, cls, row:[label, cellVal(t, k, d), ...chunk.map(c => cellVal(c, k, d))]}));
       doc.autoTable({startY:y, head, body:body.map(b => b.row), margin:{left:mx, right:mx, top:TOP, bottom:H - BOT + 10}, theme:"plain",
