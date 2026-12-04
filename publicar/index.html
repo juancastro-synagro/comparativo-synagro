@@ -495,6 +495,32 @@ section.filters.floating{position:fixed;z-index:29;overflow:auto;box-shadow:0 18
 #cfgAdmBlock,#misBlock{border-top:0;padding-top:0;margin-top:0}
 #admin{margin-top:0}
 #admTable.t-arriendo .c-cos,#admTable.t-arriendo .c-cor,#admTable.t-cosecha .c-arr,#admTable.t-cosecha .c-cor,#admTable.t-corte .c-arr,#admTable.t-corte .c-cos{display:none}
+#admTable.t-arriendo .c-aj,#admTable.t-cosecha .c-aj,#admTable.t-corte .c-aj,#admTable.t-rinde .c-arr,#admTable.t-rinde .c-cos,#admTable.t-rinde .c-cor{display:none}
+.adm .cosni,.adm .ajrow{display:flex;align-items:center;gap:6px;font-size:13px;margin:2px 0 6px}
+.adm .cosni input,.adm .ajrow input{width:auto;min-height:0}
+.adm .cormodo{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 6px}
+.adm .cormodo button{font:600 12px "Source Sans 3",sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:14px;padding:3px 10px;cursor:pointer}
+.adm .cormodo button[aria-pressed="true"]{background:var(--navy,#1F4E8C);border-color:var(--navy,#1F4E8C);color:#fff}
+.adm .corcamp{margin-bottom:8px}
+.adm .ajrow small{color:var(--muted)}
+
+/* pantalla completa: gráficos y cuadro */
+.sec-t{font:700 13px var(--display,Montserrat),sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
+.card{position:relative}
+.xpand{position:absolute;top:12px;right:12px;z-index:5;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:600 12.5px "Source Sans 3",sans-serif;cursor:pointer;opacity:.85}
+.xpand:hover{opacity:1}
+.dk-charts .xpand{background:#21385F;border-color:rgba(255,255,255,.25);color:#fff}
+.card.has-x .head,.card.has-x>h3{padding-right:110px}
+.card.is-full{position:fixed;inset:0;z-index:9000;border-radius:0;margin:0!important;padding:22px 28px;display:flex;flex-direction:column;overflow:auto}
+.card.is-full .chart{flex:1 1 auto;height:auto!important;min-height:300px}
+.card.is-full .xpand{top:16px;right:22px}
+.panel.is-full{position:fixed;inset:0;z-index:9000;background:var(--bg);padding:16px 22px;overflow:hidden;display:flex;flex-direction:column}
+.panel.is-full .mb-wrap{flex:1 1 auto;overflow:auto;min-height:0}
+.panel.is-full .mb-table thead th{position:sticky;top:0;z-index:2}
+.panel.is-full .mb-table thead th:first-child,.panel.is-full .mb-table thead th:nth-child(2){z-index:3}
+.panel.is-full .note{display:none}
+body.full-on{overflow:hidden}
+@media print{.xpand,.xpand-t{display:none!important}}
 </style>
 
 <div class="app" id="app">
@@ -505,12 +531,11 @@ section.filters.floating{position:fixed;z-index:29;overflow:auto;box-shadow:0 18
   </div>
   <p class="side-lab">Vistas</p>
     <nav class="tabs" role="tablist" id="tabs">
-      <button role="tab" data-t="margenes" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg><span>Márgenes</span></button>
+      <button role="tab" data-t="margenes" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg><span>Márgenes y costos</span></button>
       <button role="tab" data-t="analisis" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Análisis</span></button>
       <button role="tab" data-t="cliente" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>Análisis por Cliente</span></button>
       <button role="tab" data-t="cuadro" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg><span>Cuadro de margen bruto</span></button>
-      <button role="tab" data-t="costos" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg><span>Costos</span></button>
-      <button role="tab" data-t="ingresos" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg><span>Ingresos y simulador</span></button>
+            <button role="tab" data-t="ingresos" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg><span>Ingresos y simulador</span></button>
       <button role="tab" data-t="lotes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Detalle por lote</span></button>
     </nav>
   <div class="sync">
@@ -604,7 +629,7 @@ section.filters.floating{position:fixed;z-index:29;overflow:auto;box-shadow:0 18
       <button type="button" class="btn" id="btnCfgClose">Cerrar</button>
     </div>
     <div class="cfg-tabs" role="tablist" id="cfgTabs" aria-label="Secciones de la configuración">
-      <button type="button" role="tab" data-ct="pref">Mis preferencias</button><button type="button" role="tab" data-ct="nombres">Nombres</button><button type="button" role="tab" data-ct="cosecha">Cosecha</button><button type="button" role="tab" data-ct="arriendo">Arriendo</button><button type="button" role="tab" data-ct="corte">Corte e hilerado</button>
+      <button type="button" role="tab" data-ct="pref">Mis preferencias</button><button type="button" role="tab" data-ct="nombres">Nombres</button><button type="button" role="tab" data-ct="cosecha">Cosecha</button><button type="button" role="tab" data-ct="arriendo">Arriendo</button><button type="button" role="tab" data-ct="corte">Corte e hilerado</button><button type="button" role="tab" data-ct="rinde">Rinde ajustado</button>
     </div>
     <div class="cfg-tools" id="cfgTools" hidden>
       <div class="adm-filt" id="cfgToolsRow">
@@ -672,21 +697,8 @@ section.filters.floating{position:fixed;z-index:29;overflow:auto;box-shadow:0 18
         <div class="card"><div class="head"><div><h3 id="hMB">Margen bruto por empresa</h3><div class="sub">u$s/ha · la línea marca el promedio ponderado · clic en una barra para filtrar</div></div></div><div class="chart tall" id="chMB"></div></div>
         <div class="card"><div class="head"><div><h3 id="hRend">Rendimiento por empresa</h3><div class="sub">kg/ha · el círculo marca el punto de indiferencia</div></div></div><div class="chart tall" id="chRend"></div></div>
       </div>
-    </section>
-
-    <section class="panel" data-p="cuadro" hidden>
-      <div class="toolbar">
-        <div class="seg" id="segSort" role="group" aria-label="Orden de columnas"><button type="button" data-v="mb">Ordenar por margen</button><button type="button" data-v="ha">Por superficie</button><button type="button" data-v="az">Alfabético</button></div>
-        <div class="spacer"></div>
-        <button type="button" class="btn" id="btnCsv">Exportar CSV</button>
-      </div>
-      <div class="tbl-wrap mb-wrap" id="mbWrap"><table class="mb-table" id="mbTable"></table></div>
-      <p class="note">Mantené apretado el clic izquierdo y arrastrá para recorrer el cuadro; los nombres de arriba y las dos primeras columnas quedan fijos. Promedios ponderados por superficie. Cosecha: la cargada en el panel por empresa y campaña (se resta de las labores). El arriendo no forma parte del gasto directo. <span id="arrNote"></span></p>
-      <p class="note" id="porNote" hidden><b>Poroto — criterios del comparativo:</b> ingreso de referencia = rinde × precio de la variedad (no es el ingreso real de cada empresa; los costos sí son los reales). Cosecha (tarifa de cada empresa) y corte e hilerado (tarifa por variedad) se descuentan lote por lote de la línea de labores mayor y el resto de la otra; si el lote dice «Cosecha incluida en labores = No», se suman. Los lotes con «Rinde ajustado = Sí» usan el rinde de referencia de su variedad (promedio sin esos lotes). Gastos fijos y de administración van fuera del margen bruto, como dato informativo. Rinde de indiferencia = gasto directo ÷ precio de la variedad de cada lote.</p>
-    </section>
-
-    <section class="panel" data-p="costos" hidden>
-      <div class="card"><div class="head"><div><h3 id="hComp">Composición del gasto directo</h3><div class="sub">por rubro · clic en una referencia para verla sola, Shift + clic para elegir varias</div></div>
+      <h2 class="sec-t">Costos</h2>
+      <div class="card" style="margin-top:16px"><div class="head"><div><h3 id="hComp">Composición del gasto directo</h3><div class="sub">por rubro · clic en una referencia para verla sola, Shift + clic para elegir varias</div></div>
         <div class="seg" id="segComp" role="group" aria-label="Unidad"><button type="button" data-v="abs">u$s/ha</button><button type="button" data-v="pct">% del gasto</button></div></div>
         <div class="chart tall" id="chComp"></div></div>
       <div class="grid2" style="margin-top:16px">
@@ -695,7 +707,21 @@ section.filters.floating{position:fixed;z-index:29;overflow:auto;box-shadow:0 18
           <div class="f"><label for="fWf">Ver</label><select id="fWf"></select></div></div>
           <div class="chart" id="chWf"></div></div>
       </div>
+        </section>
+
+    <section class="panel" data-p="cuadro" hidden>
+      <div class="toolbar">
+        <div class="seg" id="segSort" role="group" aria-label="Orden de columnas"><button type="button" data-v="mb">Ordenar por margen</button><button type="button" data-v="ha">Por superficie</button><button type="button" data-v="az">Alfabético</button></div>
+        <div class="spacer"></div>
+        <button type="button" class="btn xpand-t" id="btnFullMb" aria-pressed="false">⛶ Pantalla completa</button>
+        <button type="button" class="btn" id="btnCsv">Exportar CSV</button>
+      </div>
+      <div class="tbl-wrap mb-wrap" id="mbWrap"><table class="mb-table" id="mbTable"></table></div>
+      <p class="note">Mantené apretado el clic izquierdo y arrastrá para recorrer el cuadro; los nombres de arriba y las dos primeras columnas quedan fijos. Promedios ponderados por superficie. Cosecha: la cargada en el panel por empresa y campaña (se resta de las labores). El arriendo no forma parte del gasto directo. <span id="arrNote"></span></p>
+      <p class="note" id="porNote" hidden><b>Poroto — criterios del comparativo:</b> ingreso de referencia = rinde × precio de la variedad (no es el ingreso real de cada empresa; los costos sí son los reales). Cosecha (tarifa de cada empresa) y corte e hilerado (por variedad, establecimiento o ambos, según Configuración) se descuentan lote por lote de la línea de labores mayor y el resto de la otra; si en Configuración la cosecha figura como «no está en las labores», se suman. Las variedades tildadas en «Rinde ajustado» usan el rinde de referencia de su variedad (promedio sin esos lotes). Gastos fijos y de administración van fuera del margen bruto, como dato informativo. Rinde de indiferencia = gasto directo ÷ precio de la variedad de cada lote.</p>
     </section>
+
+    
 
     <section class="panel" data-p="ingresos" hidden>
       <div class="card"><h3>Rendimiento vs. margen</h3><div class="sub">el tamaño de cada burbuja es la superficie · las líneas marcan los promedios · clic en una referencia para verla sola, Shift + clic para elegir varias</div><div class="chart tall" id="chScatter"></div></div>
@@ -924,7 +950,7 @@ function pairRows(lots, gkey){
    · cosecha = tarifa de la empresa (Configuración › Cosecha, propia + contratada); corte = tarifa de su variedad (Configuración › Corte),
      salvo los lotes marcados «Hace corte e hilerado = No».
    · si la cosecha está incluida en labores (por defecto), cosecha + corte se descuentan primero de la línea de labores MAYOR y el resto
-     de la otra, sin pasar del total de labores; si el lote dice «Cosecha incluida en labores = No», cosecha y corte se SUMAN.
+     de la otra, sin pasar del total de labores; si en Configuración la cosecha figura como «no está en las labores», cosecha y corte se SUMAN.
    · gastos fijos y de administración (columnas Gastos Fijos y Total costo admin.) quedan FUERA del gasto directo, como dato informativo.
    · rinde de indiferencia = gasto directo de cada lote ÷ precio de SU variedad (promedio ponderado). */
 const esPorotoLote = () => true;
@@ -932,9 +958,9 @@ function porotoLotes(p, P, r, ha){
   const C = +P.cos || 0; let sLp = 0, sLc = 0, sCos = 0, sCor = 0, corHa = 0, sGfi = 0, sPi = 0, piHa = 0;
   p.lots.forEach(l => {
     const h = +l.ha || 0, LP = +l.lp || 0, LC = +l.lc || 0;
-    const v = P.corV ? P.corV[norm(l.variedad)] : null;
-    const K = (String(l.corSi) === "0") ? 0 : (v ? (+v.lp || 0) + (+v.lc || 0) : (P.corV ? 0 : (+P.cor || 0)));
-    const inc = String(l.cosInc) !== "0";
+    const v = P.corX ? P.corX[norm(l.variedad) + "|" + l.estab] : P.corV ? P.corV[norm(l.variedad)] : null;
+    const K = (String(l.corSi) === "0") ? 0 : (v ? (+v.lp || 0) + (+v.lc || 0) : ((P.corX || P.corV) ? 0 : (+P.cor || 0)));
+    const inc = String(l.cosInc) !== "0" && !P.cosNoInc;
     const S = inc ? Math.min(C + K, LP + LC) : 0;
     let lpn, lcn;
     if (LC >= LP){ lcn = LC - Math.min(S, LC); lpn = LP - Math.min(Math.max(S - LC, 0), LP); }
@@ -1514,7 +1540,47 @@ function render(){
   $("hMB").textContent = `${cap(mLabel())} por ${gs}`; $("hRend").textContent = `Rendimiento por ${gs}`; $("hComp").textContent = `Composición del gasto directo por ${gs}`;
   renderTab();
 }
+function renderCostos(pal){
+    const c = chart("chComp"); c.setOption(optComp(RES, pal, false, state.comp), true);
+    c.off("click"); c.on("click", p => crossFilter(RES.groups.slice().sort((a,b) => a.gd - b.gd)[p.dataIndex].g));
+    chart("chDonut").setOption(optDonut(RES, pal, false), true);
+    const wfSel = $("fWf"); const opts = [["__avg","Promedio de la selección"], ...RES.groups.slice().sort((a,b) => gname(a.g).localeCompare(gname(b.g), "es")).map(r => [r.g, gname(r.g)])];
+    if (!opts.some(o => o[0] === state.wf)) state.wf = "__avg";
+    wfSel.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}"${v === state.wf ? " selected" : ""}>${esc(l)}</option>`).join("");
+    const r = state.wf === "__avg" ? RES.total : RES.groups.find(x => x.g === state.wf);
+    chart("chWf").setOption(optWf(r, pal, false), true);
+}
+
+/* Ampliar a pantalla completa: cada gráfico (botón en la tarjeta) y el cuadro de margen bruto */
+let FULL_EL = null;
+function fullResize(){ requestAnimationFrame(() => { Object.values(charts).forEach(c => { if (c.getDom().offsetParent) c.resize(); }); if (typeof mbStickyMeasure === "function") mbStickyMeasure(); }); }
+function fullSet(el){
+  if (el && FULL_EL && FULL_EL !== el) fullSet(null);
+  if (el){
+    FULL_EL = el; el.classList.add("is-full"); document.body.classList.add("full-on");
+    try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch(e){}
+  } else if (FULL_EL){
+    FULL_EL.classList.remove("is-full"); FULL_EL = null; document.body.classList.remove("full-on");
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch(e){}
+  }
+  document.querySelectorAll(".xpand").forEach(b => { const on = b.closest(".card") === FULL_EL; b.innerHTML = on ? "✕ Cerrar" : "⛶ Ampliar"; b.title = on ? "Volver (Esc)" : "Ver en pantalla completa"; });
+  const bm = $("btnFullMb"); if (bm){ const on = FULL_EL && FULL_EL.dataset.p === "cuadro"; bm.innerHTML = on ? "✕ Salir de pantalla completa" : "⛶ Pantalla completa"; bm.setAttribute("aria-pressed", on ? "true" : "false"); }
+  fullResize();
+}
+function fullSetup(){
+  document.querySelectorAll(".panel .card").forEach(c => {
+    if (!c.querySelector(".chart") || c.querySelector(":scope > .xpand")) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "xpand"; b.innerHTML = "⛶ Ampliar"; b.title = "Ver en pantalla completa";
+    b.addEventListener("click", () => fullSet(FULL_EL === c ? null : c));
+    c.classList.add("has-x"); c.appendChild(b);
+  });
+  const bm = $("btnFullMb"); if (bm) bm.addEventListener("click", () => { const p = document.querySelector('.panel[data-p="cuadro"]'); fullSet(FULL_EL === p ? null : p); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && FULL_EL) fullSet(null); });
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && FULL_EL) fullSet(null); });
+}
 function renderTab(){
+  if (state.tab === "costos") state.tab = "margenes";
+  if (FULL_EL && !FULL_EL.closest('.panel[data-p="' + state.tab + '"]')) fullSet(null);
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === state.tab));
   document.querySelectorAll(".panel").forEach(p => p.hidden = p.dataset.p !== state.tab);
   $("kpis").hidden = state.tab === "cliente"; { const kb = $("kpis").previousElementSibling; if (kb && kb.classList.contains("cbar")) kb.hidden = state.tab === "cliente"; }
@@ -1525,17 +1591,9 @@ function renderTab(){
     c1.off("click"); c1.on("click", p => crossFilter(RES.groups.slice().sort((a,b) => M(a) - M(b))[p.dataIndex].g));
     const c2 = chart("chRend"); c2.setOption(optRend(RES, pal, false), true);
     c2.off("click"); c2.on("click", p => crossFilter(RES.groups.slice().sort((a,b) => b.rend - a.rend)[p.dataIndex].g));
+    renderCostos(pal);
   } else if (state.tab === "cuadro"){ renderTable(); }
-  else if (state.tab === "costos"){
-    const c = chart("chComp"); c.setOption(optComp(RES, pal, false, state.comp), true);
-    c.off("click"); c.on("click", p => crossFilter(RES.groups.slice().sort((a,b) => a.gd - b.gd)[p.dataIndex].g));
-    chart("chDonut").setOption(optDonut(RES, pal, false), true);
-    const wfSel = $("fWf"); const opts = [["__avg","Promedio de la selección"], ...RES.groups.slice().sort((a,b) => gname(a.g).localeCompare(gname(b.g), "es")).map(r => [r.g, gname(r.g)])];
-    if (!opts.some(o => o[0] === state.wf)) state.wf = "__avg";
-    wfSel.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}"${v === state.wf ? " selected" : ""}>${esc(l)}</option>`).join("");
-    const r = state.wf === "__avg" ? RES.total : RES.groups.find(x => x.g === state.wf);
-    chart("chWf").setOption(optWf(r, pal, false), true);
-  } else if (state.tab === "ingresos"){
+  else if (state.tab === "ingresos"){
     chart("chScatter").setOption(optScatter(RES, pal, false), true);
     renderSim();
   } else if (state.tab === "lotes"){ renderLots(); }
@@ -1607,6 +1665,7 @@ function mbTopOffset(){
 let MB_TOP = 0;
 function mbHeadSync(){
   const t = $("mbTable"), w = $("mbWrap"); if (!t || !w || !t.tHead || !w.offsetParent) return;
+  if (w.closest(".is-full")){ t.tHead.querySelectorAll("th").forEach(th => th.style.transform = ""); t.tHead.classList.remove("stuck"); return; }
   const r = w.getBoundingClientRect(), hh = t.tHead.offsetHeight;
   const d = Math.max(0, Math.min(MB_TOP - r.top, r.height - hh - 60));
   t.tHead.querySelectorAll("th").forEach(th => th.style.transform = d ? `translateY(${d}px)` : "");
@@ -1878,7 +1937,7 @@ function bind(){
   on("fPass", "keydown", e => { if (e.key === "Enter"){ e.preventDefault(); tryUnlock(); } });
   on("btnUnlockCancel", "click", () => { $("unlock").hidden = true; $("fPass").value = ""; });
   bindExtra();
-  mbDragSetup(); try { document.fonts.ready.then(mbStickyMeasure); } catch(e){}
+  mbDragSetup(); fullSetup(); try { document.fonts.ready.then(mbStickyMeasure); } catch(e){}
   on("btnClear", "click", () => { Object.assign(state, {variedad:[], grupoF:[], campana:[], region:[], zona:[], subzona:[], empresas:[], asesor:[], estab:"", simCot:null, simRend:0}); render(); toast("Filtros limpios"); });
   on("btnPdf", "click", buildPdf);
   on("btnCsv", "click", () => saveFile(fileBase() + "_cuadro.csv", csvCuadro()));
@@ -1962,26 +2021,31 @@ function endSession(msg){
 }
 function admDraftFrom(priv){
   const d = {}; (priv.admin || []).forEach(a => { d[a.code] = {ref:a.ref || "", visible:!!a.visible, arr:Object.fromEntries(a.camps.map(c => [c.campana + "|" + c.subzona, c.manual == null ? "" : String(c.manual)])),
-    cos:Object.fromEntries((a.cos || []).map(c => [cosKey(c), {lp:c.mlp == null ? "" : String(c.mlp), lc:c.mlc == null ? "" : String(c.mlc)}])),
-    cor:Object.fromEntries((a.cor || []).map(c => [corKey(c), {lp:c.mlp == null ? "" : String(c.mlp), lc:c.mlc == null ? "" : String(c.mlc)}]))}; });
+    cos:Object.fromEntries((a.cos || []).map(c => [cosKey(c), {lp:c.mlp == null ? "" : String(c.mlp), lc:c.mlc == null ? "" : String(c.mlc), noInc:!!c.noInc}])),
+    cor:Object.fromEntries((a.cor || []).map(c => [corKey(c), {lp:c.mlp == null ? "" : String(c.mlp), lc:c.mlc == null ? "" : String(c.mlc)}])),
+    corModo:Object.fromEntries(corCamps(a).map(ca => [ca, (a.corModo || {})[ca] || "v"])),
+    aj:Object.fromEntries((a.aj || []).map(j => [ajKey(j), !!j.on]))}; });
   return d;
 }
 function admOriginal(code){ const a = REAL.admin.find(x => x.code === code); return a; }
 function admDirty(code){
   const a = admOriginal(code), d = ADM_DRAFT[code]; if (!a || !d) return false;
   if ((a.ref || "") !== d.ref || !!a.visible !== d.visible) return true;
-  if ((a.cos || []).some(c => { const x = d.cos[cosKey(c)] || {lp:"", lc:""}; return (c.mlp == null ? "" : String(c.mlp)) !== x.lp || (c.mlc == null ? "" : String(c.mlc)) !== x.lc; })) return true;
-  if ((a.cor || []).some(c => { const x = d.cor[corKey(c)] || {lp:"", lc:""}; return (c.mlp == null ? "" : String(c.mlp)) !== x.lp || (c.mlc == null ? "" : String(c.mlc)) !== x.lc; })) return true;
+  if ((a.cos || []).some(c => { const x = d.cos[cosKey(c)] || {lp:"", lc:""}; return (c.mlp == null ? "" : String(c.mlp)) !== x.lp || (c.mlc == null ? "" : String(c.mlc)) !== x.lc || !!c.noInc !== !!x.noInc; })) return true;
+  if (corCamps(a).some(ca => ((a.corModo || {})[ca] || "v") !== d.corModo[ca])) return true;
+  if ((a.cor || []).filter(c => c.modo === d.corModo[c.campana]).some(c => { const x = d.cor[corKey(c)] || {lp:"", lc:""}; return (c.mlp == null ? "" : String(c.mlp)) !== x.lp || (c.mlc == null ? "" : String(c.mlc)) !== x.lc; })) return true;
+  if ((a.aj || []).some(j => !!j.on !== !!d.aj[ajKey(j)])) return true;
   return a.camps.some(c => (c.manual == null ? "" : String(c.manual)) !== d.arr[c.campana + "|" + c.subzona]);
 }
 /* Cosecha por campaña: propia (se resta de Labores Propias) y contratada (de Labores Contratadas). Devuelve el problema o "". */
 function cosProblema(c, x){
   if (!x) return "";
+  const sinTope = !!x.noInc;   /* 03/12 poroto: no está en las labores, se suma: no hay tope */
   for (const [de, nom, lab] of [["lp", "propia", "propias"], ["lc", "contratada", "contratadas"]]){
     if (x[de] === "" || x[de] == null) continue;
     const v = +x[de];
     if (!isFinite(v) || v < 0 || v > 1000) return `La cosecha ${nom} tiene que estar entre 0 y 1.000 u$s/ha.`;
-    if (v > c[de] + 0.01) return `La cosecha ${nom} es mayor que sus labores ${lab} (${fmt(c[de], 2)} u$s/ha): quedarían en negativo.`;
+    if (!sinTope && v > c[de] + 0.01) return `La cosecha ${nom} es mayor que sus labores ${lab} (${fmt(c[de], 2)} u$s/ha): quedarían en negativo.`;
   }
   return "";
 }
@@ -1991,20 +2055,35 @@ function corProblema(c, xc, xk){
     if (!xk || xk[de] === "" || xk[de] == null) continue;
     const v = +xk[de], cs = xc && xc[de] !== "" ? +xc[de] || 0 : 0;
     if (!isFinite(v) || v < 0 || v > 1000) return `El corte ${nom} tiene que estar entre 0 y 1.000 u$s/ha.`;
-    if (v + cs > c[de] + 0.01) return `Cosecha + corte ${nom} (${fmt(v + cs, 2)}) es mayor que las labores ${lab} de poroto (${fmt(c[de], 2)}).`;
+    if (!(xc && xc.noInc) && v + cs > c[de] + 0.01) return `Cosecha + corte ${nom} (${fmt(v + cs, 2)}) es mayor que las labores ${lab} de poroto (${fmt(c[de], 2)}).`;
   }
   return "";
 }
+/* 03/12 (solo poroto): el corte se carga por campaña con un modo: por variedad, por establecimiento o por variedad y establecimiento */
+const COR_MODOS = [["v", "Por variedad"], ["e", "Por establecimiento"], ["ve", "Variedad y establecimiento"]];
+const corCamps = a => [...new Set((a.cor || []).map(c => c.campana))].sort();
+const corNom = c => c.modo === "v" ? (c.variedad || "(sin variedad)") : c.modo === "e" ? c.estab : `${c.variedad} · ${c.estab}`;
 function corCell(a, d){
   if (!(a.cor || []).length) return `<span class="note">No tiene poroto</span>`;
-  return a.cor.map(c => { const k = corKey(c), x = d.cor[k] || {lp:"", lc:""}, err = corProblema(c, corCos(a, c.campana, d), x), tot = (+x.lp || 0) + (+x.lc || 0);
-    const inp = (de, nom) => `<label class="cosf">${nom}<input type="number" step="0.01" min="0" max="1000" data-f="cor" data-t="${de}" data-c="${esc(k)}" value="${esc(x[de])}" placeholder="0" aria-label="Corte ${nom.toLowerCase()} ${esc(a.code)} ${esc(c.variedad || "sin variedad")} ${esc(c.campana)}"></label>`;
-    return `<div class="cosrow${err ? " bad" : ""}"><b>${esc(campLabel(c.campana))}<span class="cult">${esc(c.variedad || "(sin variedad)")}</span></b>${inp("lp", "Propio")}${inp("lc", "Contratado")}</div>
-      <span class="coserr"${err ? "" : " hidden"}>${esc(err)}</span>
-      <span class="cosinfo">Labores propias ${fmt(c.lp, 2)} · contratadas ${fmt(c.lc, 2)} · ${x.lp === "" && x.lc === "" ? "Sin cargar: cosecha directa (corte 0)" : `Corte total ${fmt(tot, 2)}`}</span>`; }).join("");
+  return corCamps(a).map(ca => {
+    const modo = d.corModo[ca] || "v", filas = a.cor.filter(c => c.campana === ca && c.modo === modo), xc = corCos(a, ca, d);
+    const seg = `<div class="cormodo" role="group" aria-label="Cómo se carga el corte ${esc(campLabel(ca))}">${COR_MODOS.map(([v, t]) => `<button type="button" data-f="cormodo" data-c="${esc(ca)}" data-v="${v}" aria-pressed="${v === modo}">${t}</button>`).join("")}</div>`;
+    return `<div class="corcamp"><b>${esc(campLabel(ca))}</b>${seg}` + filas.map(c => { const k = corKey(c), x = d.cor[k] || {lp:"", lc:""}, err = corProblema(c, xc, x), tot = (+x.lp || 0) + (+x.lc || 0);
+      const inp = (de, nom) => `<label class="cosf">${nom}<input type="number" step="0.01" min="0" max="1000" data-f="cor" data-t="${de}" data-c="${esc(k)}" value="${esc(x[de])}" placeholder="0" aria-label="Corte ${nom.toLowerCase()} ${esc(a.code)} ${esc(corNom(c))} ${esc(c.campana)}"></label>`;
+      return `<div class="cosrow${err ? " bad" : ""}"><b><span class="cult">${esc(corNom(c))}</span></b>${inp("lp", "Propio")}${inp("lc", "Contratado")}</div>
+        <span class="coserr"${err ? "" : " hidden"}>${esc(err)}</span>
+        <span class="cosinfo">${fmt(c.ha, 0)} ha · labores propias ${fmt(c.lp, 2)} · contratadas ${fmt(c.lc, 2)} · ${x.lp === "" && x.lc === "" ? "Sin cargar: sin corte" : `Corte total ${fmt(tot, 2)}`}</span>`; }).join("") + `</div>`;
+  }).join("");
+}
+/* 03/12 (solo poroto): rinde ajustado por campaña y variedad */
+const ajKey = j => j.campana + "|" + j.vk;
+function ajCell(a, d){
+  if (!(a.aj || []).length) return `<span class="note">No tiene poroto</span>`;
+  return a.aj.map(j => `<label class="ajrow"><input type="checkbox" data-f="aj" data-c="${esc(ajKey(j))}"${d.aj[ajKey(j)] ? " checked" : ""}>
+    <b>${esc(campLabel(j.campana))} · ${esc(j.variedad)}</b> <small>${fmt(j.ha, 0)} ha · registrado ${fmt(j.reg, 0)} kg/ha${j.ref != null ? ` · referencia ${fmt(j.ref, 0)} kg/ha` : ""}${j.base ? " · marcado también en la planilla" : ""}</small></label>`).join("");
 }
 const cosKey = c => c.campana + "|" + (c.cultivo || "");
-const corKey = c => c.campana + "|" + norm(c.variedad || "");
+const corKey = c => c.campana + "|" + c.modo + "|" + c.key;
 const cultLabel = cu => { const n = norm(cu); return CULTIVOS.find(x => norm(x) === n) || titleCase(String(cu || "")); };
 const cosGen = c => (c.glp != null || c.glc != null) ? {lp:+c.glp || 0, lc:+c.glc || 0} : null;
 const cosGenOk = c => { const g = cosGen(c); return !!g && g.lp <= c.lp + 0.01 && g.lc <= c.lc + 0.01; };
@@ -2016,11 +2095,13 @@ function cosEfectiva(c, x){
 /* cosecha de POROTO de una empresa en una campaña (para validar el corte) */
 function corCos(a, camp, d){
   const c = (a.cos || []).find(q => q.campana === camp && norm(q.cultivo) === "POROTO"); if (!c) return null;
-  return cosEfectiva(c, (d || ADM_DRAFT[a.code]).cos[cosKey(c)]);
+  const x = (d || ADM_DRAFT[a.code]).cos[cosKey(c)], e = cosEfectiva(c, x);
+  return x && x.noInc ? {...(e || {lp:0, lc:0}), noInc:true} : e;
 }
 function cosInfo(c, x){
   const e = cosEfectiva(c, x), g = cosGen(c);
   let t = `Labores propias ${fmt(c.lp, 2)} · contratadas ${fmt(c.lc, 2)} · `;
+  if (e && e.src === "propia" && x && x.noInc) return t + `Cosecha ${fmt(e.lp + e.lc, 2)}: no está en las labores, se suma`;
   if (e && e.src === "propia") return t + `Cosecha total ${fmt(e.lp + e.lc, 2)}`;
   if (e) return t + `Usa la cosecha general: ${fmt(e.lp + e.lc, 2)}`;
   if (g) return t + `La cosecha general (${fmt(g.lp + g.lc, 2)}) no entra en estas labores y no se aplica: cargá la de este cultivo.`;
@@ -2033,6 +2114,7 @@ function cosCell(a, d){
     const inp = (de, nom) => `<label class="cosf">${nom}<input type="number" step="0.01" min="0" max="1000" data-f="cos" data-t="${de}" data-c="${esc(k)}" value="${esc(x[de])}" placeholder="${ph(de)}" aria-label="Cosecha ${nom.toLowerCase()} ${esc(a.code)} ${esc(cultLabel(c.cultivo))} ${esc(c.campana)}"></label>`;
     return `<div class="cosrow${err ? " bad" : ""}"><b>${esc(campLabel(c.campana))}<span class="cult">${esc(cultLabel(c.cultivo))}</span></b>${inp("lp", "Propia")}${inp("lc", "Contratada")}</div>
       <span class="coserr"${err ? "" : " hidden"}>${esc(err)}</span>
+      ${norm(c.cultivo) === "POROTO" ? `<label class="cosni"><input type="checkbox" data-f="cosni" data-c="${esc(k)}"${x.noInc ? " checked" : ""}> No está en las labores de Synagro (se suma como costo)</label>` : ""}
       <span class="cosinfo${!cosEfectiva(c, x) && g ? " cosgen" : ""}">${esc(cosInfo(c, x))}</span>`; }).join("");
 }
 function renderAdmin(){
@@ -2040,15 +2122,16 @@ function renderAdmin(){
   if (!ADM_DRAFT) ADM_DRAFT = admDraftFrom(REAL);
   REAL.admin.forEach(a => { if (!ADM_DRAFT[a.code]) ADM_DRAFT[a.code] = admDraftFrom({admin:[a]})[a.code]; });
   const rows = REAL.admin.slice().filter(a => typeof admPasa !== "function" || admPasa(a)).filter(a => typeof cfgPasa !== "function" || cfgPasa(a)).sort((x, y) => x.code.localeCompare(y.code, "es"));
-  $("admTable").innerHTML = `<thead><tr><th>Código</th><th>Empresa (nombre real)</th><th class="c-arr">Arriendo u$s/ha por campaña y sub-zona</th><th class="c-cos">Cosecha u$s/ha por campaña</th><th class="c-cor">Corte e hilerado u$s/ha por campaña y variedad <span class="nuevo">solo poroto</span></th><th>Última modificación</th></tr></thead><tbody>` +
+  $("admTable").innerHTML = `<thead><tr><th>Código</th><th>Empresa (nombre real)</th><th class="c-arr">Arriendo u$s/ha por campaña y sub-zona</th><th class="c-cos">Cosecha u$s/ha por campaña</th><th class="c-cor">Corte e hilerado u$s/ha por campaña <span class="nuevo">solo poroto</span></th><th class="c-aj">Rinde ajustado por campaña y variedad <span class="nuevo">solo poroto</span></th><th>Última modificación</th></tr></thead><tbody>` +
     rows.map(a => { const d = ADM_DRAFT[a.code]; const same = d.visible && (!d.ref.trim() || norm(d.ref) === norm(a.nombre));
       return `<tr data-code="${esc(a.code)}" class="${admDirty(a.code) ? "dirty" : ""}">
       <td class="code">${esc(a.code)}</td><td>${esc(titleCase(a.nombre))}<div class="note">${esc(subsOf(a.code))}</div></td>
       <td class="c-arr">${a.camps.map(c => { const key = c.campana + "|" + c.subzona; return `<div class="camp"><b>${esc(campLabel(c.campana))}</b><span class="sz">${esc(c.subzona || "–")}</span><input type="number" step="0.01" min="0" max="1000" data-f="arr" data-c="${esc(key)}" value="${esc(d.arr[key])}" placeholder="${c.hoja == null ? "sin dato" : fmt(c.hoja, 2)}" aria-label="Arriendo manual ${esc(a.code)} ${esc(c.campana)} ${esc(c.subzona)}"><span class="hoja">Hoja: ${c.hoja == null ? "–" : fmt(c.hoja, 2)}</span></div>`; }).join("")}
         <div class="note">Vacío = usa la hoja · 0 = sin arriendo</div></td>
       <td class="c-cos">${cosCell(a, d)}<div class="note">Cada una se resta de su labor; la fila Cosecha muestra la suma</div></td>
-      <td class="c-cor">${corCell(a, d)}${(a.cor || []).length ? `<div class="note">Se resta de la labor, igual que la cosecha. Cada valor afecta solo los lotes de poroto de esa variedad.</div>` : ""}</td>
-      <td class="note">${esc(a.mod || "–")}${a.por ? "<br>" + esc(a.por) : ""}</td></tr>`; }).join("") + (rows.length ? "" : `<tr><td colspan="6" class="note">${typeof cfgVacio === "function" ? cfgVacio() : "No hay empresas."}</td></tr>`) + `</tbody>`;
+      <td class="c-cor">${corCell(a, d)}${(a.cor || []).length ? `<div class="note">Elegí cómo se carga. Se descuenta de la labor más grande del lote, igual que la cosecha.</div>` : ""}</td>
+      <td class="c-aj">${ajCell(a, d)}${(a.aj || []).length ? `<div class="note">Tildado: los lotes de esa variedad usan el rinde de referencia (promedio de la variedad sin los lotes ajustados). Se ve al guardar.</div>` : ""}</td>
+      <td class="note">${esc(a.mod || "–")}${a.por ? "<br>" + esc(a.por) : ""}</td></tr>`; }).join("") + (rows.length ? "" : `<tr><td colspan="7" class="note">${typeof cfgVacio === "function" ? cfgVacio() : "No hay empresas."}</td></tr>`) + `</tbody>`;
   $("admFiles").innerHTML = (REAL.archivos || []).map(f => `<li>Archivo ${f.n}: ${esc(f.nombre)} · modificado el ${esc(fdt(f.fecha))}</li>`).join("") +
     (REAL.rechazados || []).map(f => `<li style="color:var(--bad)">No se pudo usar «${esc(f.file)}»: ${esc(f.msgs.join(" "))}</li>`).join("");
   try { $("admAutor").value = $("admAutor").value || localStorage.getItem("synagro_autor") || ""; } catch(e){}
@@ -2067,11 +2150,18 @@ function admApplyPreview(){
     const cu = norm(c.cultivo), k = a.code + "|" + cu + "|" + c.campana, base = PARAMS0[k] || {cos:0, cosDe:null, arrDed:0, arrDe:null};
     const e = cosEfectiva(c, x);
     PARAMS[k] = !e ? {...base, cos:0, cosDe:null, cosLp:0, cosLc:0, cosM:0} : {...base, cos:e.lp + e.lc, cosDe:"split", cosLp:e.lp, cosLc:e.lc, cosM:1};
-    if (cu === "POROTO"){ /* corte por variedad: se arma corV con lo cargado (si es válido) */
-      const corV = {}; (a.cor || []).filter(q => q.campana === c.campana).forEach(ac => {
-        const y = ADM_DRAFT[a.code].cor[corKey(ac)] || {lp:"", lc:""};
-        if (!corProblema(ac, e, y) && (+y.lp || +y.lc)) corV[norm(ac.variedad || "")] = {lp:+y.lp || 0, lc:+y.lc || 0}; });
-      PARAMS[k].corV = corV; }
+    if (cu === "POROTO"){ /* 03/12: cosecha no incluida y corte por variedad / establecimiento según el modo elegido */
+      PARAMS[k].cosNoInc = x.noInc ? 1 : 0;
+      const d = ADM_DRAFT[a.code], modo = d.corModo[c.campana] || "v", xc = corCos(a, c.campana), val = {};
+      (a.cor || []).filter(q => q.campana === c.campana && q.modo === modo).forEach(ac => {
+        const y = d.cor[corKey(ac)] || {lp:"", lc:""};
+        if (!corProblema(ac, xc, y) && (+y.lp || +y.lc)) val[ac.key] = {lp:+y.lp || 0, lc:+y.lc || 0}; });
+      const corX = {};
+      LOTS.filter(l => l.empresa === a.code && norm(l.cultivo) === "POROTO" && l.campana === c.campana).forEach(l => {
+        const vk = norm(l.variedad), en = norm((REAL.est || {})[a.code + "|" + l.estab] || "");
+        const m = val[vk + "|" + en] || val["*|" + en] || val[vk + "|*"];
+        if (m) corX[vk + "|" + l.estab] = m; });
+      PARAMS[k].corX = corX; }
   }));
   render();
 }
@@ -2095,17 +2185,24 @@ function bindExtra(){
     if (el.dataset.f === "visible"){ d.visible = el.checked; renderAdmin(); return; }
     if (el.dataset.f === "ref") renderAdmin();
     if (el.dataset.f === "cos") { admCosMsg(tr, code, el.dataset.c); }
+    if (el.dataset.f === "cosni") { (d.cos[el.dataset.c] = d.cos[el.dataset.c] || {lp:"", lc:""}).noInc = el.checked; admApplyPreview(); renderAdmin(); return; }
+    if (el.dataset.f === "aj") { d.aj[el.dataset.c] = el.checked; renderAdmin(); return; }
     tr.classList.toggle("dirty", admDirty(code));
+  });
+  on("admTable", "click", e => {
+    const b = e.target.closest('button[data-f="cormodo"]'); if (!b) return;
+    const code = b.closest("tr").dataset.code; ADM_DRAFT[code].corModo[b.dataset.c] = b.dataset.v; admApplyPreview(); renderAdmin();
   });
   on("btnAdmSave", "click", async () => {
     if (window.PRUEBA_SIN_GUARDAR){ $("admMsg").textContent = "Página de prueba: no se guarda nada en Drive."; return; }
     const cambios = REAL.admin.filter(a => admDirty(a.code)).map(a => { const d = ADM_DRAFT[a.code];
       return {code:a.code, ref:d.ref.trim(), visible:d.visible, arr:Object.fromEntries(Object.entries(d.arr).map(([k, v]) => [k, v === "" ? null : +v])), antes:Object.fromEntries(a.camps.map(c => [c.campana + "|" + c.subzona, c.manual])),
-        cos:Object.fromEntries((a.cos || []).map(c => { const x = d.cos[cosKey(c)] || {lp:"", lc:""}; return [cosKey(c), {lp:x.lp === "" ? null : +x.lp, lc:x.lc === "" ? null : +x.lc}]; })),
-        cor:Object.fromEntries((a.cor || []).map(c => { const x = d.cor[corKey(c)] || {lp:"", lc:""}; return [corKey(c), {lp:x.lp === "" ? null : +x.lp, lc:x.lc === "" ? null : +x.lc}]; }))}; });
+        cos:Object.fromEntries((a.cos || []).map(c => { const x = d.cos[cosKey(c)] || {lp:"", lc:""}; return [cosKey(c), {lp:x.lp === "" ? null : +x.lp, lc:x.lc === "" ? null : +x.lc, noInc:!!x.noInc}]; })),
+        cor:Object.fromEntries(corCamps(a).map(ca => [ca, {modo:d.corModo[ca], vals:Object.fromEntries((a.cor || []).filter(c => c.campana === ca && c.modo === d.corModo[ca]).map(c => { const x = d.cor[corKey(c)] || {lp:"", lc:""}; return [c.key, {lp:x.lp === "" ? null : +x.lp, lc:x.lc === "" ? null : +x.lc}]; }))}])),
+        aj:Object.fromEntries((a.aj || []).map(j => [ajKey(j), !!d.aj[ajKey(j)]]))}; });
     if (!cambios.length){ $("admMsg").textContent = "No hay cambios para guardar."; return; }
     const badCos = REAL.admin.flatMap(a => (a.cos || []).filter(c => cosProblema(c, ADM_DRAFT[a.code].cos[cosKey(c)])).map(c => `${a.code} ${cultLabel(c.cultivo)} ${campLabel(c.campana)} (${cosProblema(c, ADM_DRAFT[a.code].cos[cosKey(c)])})`));
-    const badCor = REAL.admin.flatMap(a => (a.cor || []).filter(c => corProblema(c, corCos(a, c.campana), ADM_DRAFT[a.code].cor[corKey(c)])).map(c => `${a.code} ${c.variedad || "(sin variedad)"} ${campLabel(c.campana)} (${corProblema(c, corCos(a, c.campana), ADM_DRAFT[a.code].cor[corKey(c)])})`));
+    const badCor = REAL.admin.flatMap(a => (a.cor || []).filter(c => c.modo === ADM_DRAFT[a.code].corModo[c.campana] && corProblema(c, corCos(a, c.campana), ADM_DRAFT[a.code].cor[corKey(c)])).map(c => `${a.code} ${corNom(c)} ${campLabel(c.campana)} (${corProblema(c, corCos(a, c.campana), ADM_DRAFT[a.code].cor[corKey(c)])})`));
     if (badCor.length){ $("admMsg").textContent = "Revisá el corte e hilerado de " + badCor.join("; ") + " No se guardó nada."; return; }
     if (badCos.length){ $("admMsg").textContent = "Revisá la cosecha de " + badCos.join("; ") + " No se guardó nada."; return; }
     const bad = cambios.flatMap(c => Object.entries(c.arr).filter(([k, v]) => v != null && !(v >= 0 && v <= 1000)).map(([k]) => `${c.code} ${k.replace("|", " · ")}`));
@@ -2770,18 +2867,20 @@ const CFG_TXT = {
   nombres:"Solo para vos: se guarda en este navegador. Marcá tus clientes, poneles un nombre de referencia y elegí si se muestra al público.",
   cosecha:"Vale para todos (necesita la clave). Por campaña: la propia se resta de Labores Propias y la contratada de Labores Contratadas.",
   arriendo:"Vale para todos (necesita la clave). Por campaña y sub-zona. Vacío = usa la hoja del Excel · 0 = sin arriendo.",
-  corte:"Vale para todos (necesita la clave). Solo aparecen las empresas con poroto, con una fila por campaña y variedad. El propio se resta de Labores Propias y el contratado de Labores Contratadas, igual que la cosecha."
+  corte:"Vale para todos (necesita la clave). Solo poroto. Por campaña elegí cómo se carga: por variedad, por establecimiento o por variedad y establecimiento. Se descuenta lote por lote de la labor más grande, igual que la cosecha.",
+  rinde:"Vale para todos (necesita la clave). Solo poroto. Tildá la variedad de la empresa que tiene que usar el rinde de referencia (promedio de esa variedad en la cartera, sin los lotes ajustados)."
 };
-const CFG_ADM = {cosecha:1, arriendo:1, corte:1};
+const CFG_ADM = {cosecha:1, arriendo:1, corte:1, rinde:1};
 function cfgPasa(a){
   const q = norm(MISF.q || "");
   if (CFG_TAB === "corte" && !(a.cor || []).length) return false;
+  if (CFG_TAB === "rinde" && !(a.aj || []).length) return false;
   if (MISF.ver === "mios" && !misGet(a.code).m) return false;
   return !q || norm(a.code).includes(q) || norm(a.nombre || "").includes(q) || norm(misGet(a.code).r || "").includes(q);
 }
 function cfgVacio(){
   if (MISF.ver === "mios" && !misMios().length) return "Todavía no marcaste clientes: marcalos en la pestaña «Nombres».";
-  if (CFG_TAB === "corte" && !(REAL && REAL.admin || []).some(a => (a.cor || []).length)) return "No hay empresas con poroto en los datos.";
+  if ((CFG_TAB === "corte" || CFG_TAB === "rinde") && !(REAL && REAL.admin || []).some(a => (a.cor || []).length)) return "No hay empresas con poroto en los datos.";
   return "No hay empresas que coincidan con la búsqueda.";
 }
 function setCfgTab(t){
@@ -2790,7 +2889,7 @@ function setCfgTab(t){
   $("cfgPref").hidden = t !== "pref"; $("misBlock").hidden = t !== "nombres"; $("cfgAdmBlock").hidden = !CFG_ADM[t];
   $("cfgTools").hidden = t === "pref"; $("cfgTabNote").textContent = CFG_TXT[t] || "";
   $("admTable").className = "adm t-" + t;
-  const h = $("admH"); if (h) h.textContent = {cosecha:"Cosecha", arriendo:"Arriendo", corte:"Corte e hilerado"}[t] || "Administrar empresas";
+  const h = $("admH"); if (h) h.textContent = {cosecha:"Cosecha", arriendo:"Arriendo", corte:"Corte e hilerado", rinde:"Rinde ajustado"}[t] || "Administrar empresas";
   const n = document.querySelector("#admin .admin-head .note"); if (n) n.textContent = "Lo que guardes en Cosecha, Arriendo y Corte e hilerado queda en la carpeta de Drive y lo ve todo el que abra el link. Los cambios de las tres pestañas se guardan juntos.";
   const top = document.querySelector("#config > .admin-head .note"); if (top) top.hidden = t !== "pref";
   if ($("cfgAdmLocked")) $("cfgAdmLocked").hidden = !!TOKEN;
