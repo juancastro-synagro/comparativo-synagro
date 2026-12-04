@@ -172,6 +172,10 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 .mb-table td:not(.avg):nth-child(2){background:var(--panel-2)}
 .mb-table tr.sec td{padding-top:12px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);border-bottom:0;text-align:left}
 .pos{color:var(--green)} .neg{color:var(--bad)} .lowv{color:var(--warn)}
+#mbTable th.pub{background:var(--green)!important;color:#fff!important}
+#mbTable td.pub{box-shadow:inset 3px 0 0 var(--green),inset -3px 0 0 var(--green);font-weight:700}
+#mbTable tbody tr:last-child td.pub{box-shadow:inset 3px 0 0 var(--green),inset -3px 0 0 var(--green),inset 0 -3px 0 var(--green)}
+#lotTable tr.pub td{background:var(--lime-soft)} #lotTable tr.pub td:first-child{box-shadow:inset 4px 0 0 var(--green);font-weight:700}
 .cell-good{background:var(--lime-soft)!important} .cell-warn{background:var(--warn-soft)!important} .cell-bad{background:var(--bad-soft)!important}
 .lots th,.lots td{padding:6px 10px;border-bottom:1px solid var(--line);font-size:14px;text-align:right;white-space:nowrap}
 .lots th{position:sticky;top:0;background:var(--panel-2);font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);cursor:pointer}
@@ -431,6 +435,9 @@ html{overflow-x:clip}
 #misQ{height:36px;border:1px solid var(--line-2);border-radius:8px;padding:0 10px;background:var(--panel);color:var(--fg);min-width:220px}
 #misTable td.seen{font-size:13px;color:var(--muted)}
 #misTable .warnref[hidden]{display:none}
+#misTable tr.pub td{background:var(--lime-soft)}
+#misTable tr.pub td:first-child{box-shadow:inset 4px 0 0 var(--green)}
+#misTable tr.pub td.seen{color:var(--green-d);font-weight:700}
 .ms .menu .mshead{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:6px 8px 2px;border-top:1px solid var(--line);margin-top:4px}
 /* Análisis por Cliente */
 .cli-bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;background:var(--panel);border-radius:var(--r);box-shadow:var(--sh);padding:14px 18px}
@@ -643,7 +650,7 @@ body.full-on{overflow:hidden}
     </div>
     <div class="cfg-tools" id="cfgTools" hidden>
       <div class="adm-filt" id="cfgToolsRow">
-        <div class="f"><span class="lab">Ver</span><div class="seg" id="misVer" role="group" aria-label="Ver"><button type="button" data-v="todas" aria-pressed="true">Todas las empresas</button><button type="button" data-v="mios" aria-pressed="false">Solo mis clientes</button></div></div>
+        <div class="f"><span class="lab">Ver</span><div class="seg" id="misVer" role="group" aria-label="Ver"><button type="button" data-v="todas" aria-pressed="true">Todas las empresas</button><button type="button" data-v="mios" aria-pressed="false">Solo mis clientes</button><button type="button" data-v="pub" aria-pressed="false">Al público</button></div></div>
         <div class="f"><label for="misQ">Buscar</label><input type="text" id="misQ" placeholder="Código o nombre" maxlength="40" autocomplete="off"></div>
       </div>
       <p class="note" id="cfgTabNote"></p>
@@ -862,6 +869,11 @@ function misSave(){ try { localStorage.setItem(MIS_KEY, JSON.stringify(MIS)); re
 const misGet = e => MIS.e[e] || {};
 const misRef = e => { const x = MIS.e[e]; return x && x.p && x.r && String(x.r).trim() ? String(x.r).trim() : ""; };
 const misMios = () => Object.keys(MIS.e).filter(k => MIS.e[k].m);
+/* Resaltado (04/12/2026): las empresas con «Mostrar al público» en Sí se destacan en gráficos y cuadros */
+const misPubs = () => Object.keys(MIS.e).filter(k => MIS.e[k].p);
+const gCode = g => state.grupo === "empresa" ? g : state.grupo === "empvar" ? String(g).split("|")[0] : null;
+const isPubE = e => e != null && !!misGet(e).p;
+const isPubG = g => isPubE(gCode(g));
 const misSoloOn = () => !!state.mios && misMios().length > 0;
 const nmE = e => (!state.anon && REAL && REAL.emp[e]) ? titleCase(REAL.emp[e]) : (misRef(e) || `Empresa ${e}`);
 const nmEst = l => (!state.anon && REAL && REAL.est[l.empresa + "|" + l.estab]) ? REAL.est[l.empresa + "|" + l.estab] : `${nmE(l.empresa)} · Est. ${String(l.estab).replace(/^E/, "")}`;
@@ -1665,14 +1677,14 @@ function cellVal(r, k, d){ const v = r[k];
   if (k === "corPct") return v ? pct(v, 1) : "–"; if (d === "pct") return pct(v, 0); if (k === "arr"){ if (!v && !r.arrM) return "–"; return fmt(v, d) + (r.arrM ? "*" : ""); } return fmt(v, d); }
 function renderTable(){
   const res = RES; const cols = sortedGroups(res); const avg = res.total;
-  let h = `<thead><tr><th scope="col">${esc(gHead())}</th><th scope="col" class="avg">Promedio general</th>${cols.map(c => `<th scope="col">${esc(gTop(c.g))}</th>`).join("")}</tr>`;
-  if (esCruce()) h += `<tr class="zone var"><th>Variedad</th><th class="avg"></th>${cols.map(c => `<th>${esc(gVar(c.g))}</th>`).join("")}</tr>`;
-  if (state.grupo === "empresa") h += `<tr class="zone"><th>Sub-zona</th><th class="avg"></th>${cols.map(c => `<th>${esc(c.subs.join(" / "))}</th>`).join("")}</tr>`;
+  let h = `<thead><tr><th scope="col">${esc(gHead())}</th><th scope="col" class="avg">Promedio general</th>${cols.map(c => isPubG(c.g) ? `<th scope="col" class="pub" title="Mostrar al público">★ ${esc(gTop(c.g))}</th>` : `<th scope="col">${esc(gTop(c.g))}</th>`).join("")}</tr>`;
+  if (esCruce()) h += `<tr class="zone var"><th>Variedad</th><th class="avg"></th>${cols.map(c => `<th${isPubG(c.g) ? ' class="pub"' : ""}>${esc(gVar(c.g))}</th>`).join("")}</tr>`;
+  if (state.grupo === "empresa") h += `<tr class="zone"><th>Sub-zona</th><th class="avg"></th>${cols.map(c => `<th${isPubG(c.g) ? ' class="pub"' : ""}>${esc(c.subs.join(" / "))}</th>`).join("")}</tr>`;
   h += `</thead><tbody>`;
   for (const [k, label, d, cls] of tRows()){
-    if (k === "sec"){ h += `<tr class="sec"><td>${label}</td><td colspan="${cols.length + 1}"></td></tr>`; continue; }
+    if (k === "sec"){ h += `<tr class="sec"><td>${label}</td><td class="avg"></td>${cols.map(c => `<td${isPubG(c.g) ? ' class="pub"' : ""}></td>`).join("")}</tr>`; continue; }
     const cc = r => { if (k !== "mb" && k !== "mbda" && k !== "mn") return ""; const v = r[k]; return v < 0 ? "cell-bad neg" : (v >= avg[k] ? "cell-good" : "cell-warn"); };
-    h += `<tr class="${cls || ""}"><td>${label}</td><td class="avg">${cellVal(avg, k, d)}</td>${cols.map(c => `<td class="${cc(c)}">${cellVal(c, k, d)}</td>`).join("")}</tr>`;
+    h += `<tr class="${cls || ""}"><td>${label}</td><td class="avg">${cellVal(avg, k, d)}</td>${cols.map(c => `<td class="${cc(c)}${isPubG(c.g) ? " pub" : ""}">${cellVal(c, k, d)}</td>`).join("")}</tr>`;
   }
   $("mbTable").innerHTML = h + "</tbody>";
   mbStickyMeasure();
@@ -1756,7 +1768,7 @@ function renderLots(){
   const cols = [["lote","Lote","t"],["empresa","Empresa","t"],["estab","Establecimiento","t"],["subzona","Sub-zona","t"],["asesor","Asesor","t"],["ha","Sup. (ha)"],["rend","Rinde (kg/ha)"],["ing","Ingreso (u$s/ha)"],["gb","Gasto base (u$s/ha)"],["mg","Diferencia (u$s/ha)"]];
   const s = state.lotSort;
   $("lotTable").innerHTML = `<thead><tr>${cols.map(([k, l, t]) => `<th class="${t || ""}" data-k="${k}" scope="col" aria-sort="${s.k === k ? (s.d > 0 ? "ascending" : "descending") : "none"}">${l}${s.k === k ? (s.d > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead><tbody>` +
-    rows.map(r => `<tr><td class="t">${esc(r.lote)}</td><td class="t">${esc(r.empresa)}</td><td class="t">${esc(r.estab)}</td><td class="t">${esc(r.subzona)}</td><td class="t">${esc(r.asesor)}</td><td>${fmt(r.ha,1)}</td><td>${r.rend ? fmt(r.rend) : "–"}${+r.l.aj ? `<span class="ajm" title="Rinde ajustado: se usa el rinde de referencia de la variedad. Registrado: ${fmt(+r.l.rendReg || 0)} kg/ha"> *<small> (reg. ${fmt(+r.l.rendReg || 0)})</small></span>` : ""}</td><td>${fmt(r.ing)}</td><td>${fmt(r.gb)}</td><td class="${r.mg < 0 ? "neg" : ""}">${fmt(r.mg)}</td></tr>`).join("") + "</tbody>";
+    rows.map(r => `<tr${isPubE(r.l.empresa) ? ' class="pub"' : ""}><td class="t">${esc(r.lote)}</td><td class="t">${esc(r.empresa)}</td><td class="t">${esc(r.estab)}</td><td class="t">${esc(r.subzona)}</td><td class="t">${esc(r.asesor)}</td><td>${fmt(r.ha,1)}</td><td>${r.rend ? fmt(r.rend) : "–"}${+r.l.aj ? `<span class="ajm" title="Rinde ajustado: se usa el rinde de referencia de la variedad. Registrado: ${fmt(+r.l.rendReg || 0)} kg/ha"> *<small> (reg. ${fmt(+r.l.rendReg || 0)})</small></span>` : ""}</td><td>${fmt(r.ing)}</td><td>${fmt(r.gb)}</td><td class="${r.mg < 0 ? "neg" : ""}">${fmt(r.mg)}</td></tr>`).join("") + "</tbody>";
   $("lotCount").textContent = `${rows.length} de ${RES.lots.length} lotes` + (rows.some(r => +r.l.aj) ? " · * rinde ajustado al de referencia de su variedad (entre paréntesis, el registrado)" : "");
 }
 
@@ -2313,6 +2325,36 @@ function palWeb(){
   return {fg:v("--fg"), muted:v("--muted"), line:v("--line"), panel:v("--panel"), navy:v("--navy"), green:v("--green"), lime:v("--lime"), warn:v("--warn"), bad:v("--bad"), sage:v("--sage"),
     series:[v("--c1"),v("--c2"),v("--c3"),v("--c4"),v("--c5"),v("--c6"),v("--c7"),v("--c8"),"#C77D2E"], font:"Montserrat, Segoe UI, Arial, sans-serif", bg:"transparent"};
 }
+function pubHL(o){
+  const pubs = misPubs(); if (!pubs.length) return o;
+  const names = new Set(pubs.map(e => nmE(e)));
+  const hit = v => { const t = String(v == null ? "" : (typeof v === "object" ? v.value : v)); if (names.has(t)) return true; for (const n of names) if (t.startsWith(n + " · ")) return true; return false; };
+  const pal = palWeb(), ring = DARK_CARDS ? "#FFFFFF" : pal.fg;
+  const arr = x => x == null ? [] : (Array.isArray(x) ? x : [x]);
+  const cats = [];
+  [["x", arr(o.xAxis)], ["y", arr(o.yAxis)]].forEach(([ax, list]) => list.forEach((a, ai) => {
+    if (a.type !== "category" || !Array.isArray(a.data)) return;
+    const idx = new Set(); a.data.forEach((v, i) => { if (hit(v)) idx.add(i); }); if (!idx.size) return;
+    cats.push({ax, ai, idx});
+    const al = a.axisLabel || {}, f0 = al.formatter;
+    a.axisLabel = {...al, rich:{...(al.rich || {}), pub:{color:"#0F1F38", backgroundColor:pal.lime, borderRadius:4, padding:[3,6], fontWeight:800}},
+      formatter:(v, i) => { const t = typeof f0 === "function" ? f0(v, i) : (typeof f0 === "string" ? f0.replace("{value}", v) : v);
+        return hit(v) ? `{pub|★ ${String(t).replace(/[{}|]/g, "")}}` : t; }};
+  }));
+  if (cats.some(c => c.ax === "y")) arr(o.grid).forEach(g => { if (typeof g.left === "number") g.left += 16; });
+  arr(o.series).forEach(s => {
+    if (!Array.isArray(s.data)) return;
+    if (s.type === "bar" && cats.length && !(s.itemStyle && s.itemStyle.color === "transparent")){
+      const c = cats.find(c => (s[c.ax + "AxisIndex"] || 0) === c.ai) || cats[0];
+      s.data = s.data.map((d, i) => { if (!c.idx.has(i)) return d; const o2 = (d && typeof d === "object") ? d : {value:d};
+        return {...o2, itemStyle:{...(s.itemStyle || {}), ...(o2.itemStyle || {}), borderColor:ring, borderWidth:2.5, shadowBlur:10, shadowColor:pal.lime}}; });
+    }
+    if (s.type === "scatter") s.data = s.data.map(d => (d && typeof d === "object" && d.name != null && hit(d.name))
+      ? {...d, itemStyle:{...(d.itemStyle || {}), borderColor:ring, borderWidth:3.5, shadowBlur:16, shadowColor:pal.lime},
+         label:{show:true, position:"top", formatter:"★ {b}", color:"#0F1F38", backgroundColor:pal.lime, borderRadius:4, padding:[3,6], fontWeight:800}} : d);
+  });
+  return o;
+}
 function styleOpt(o){
   const pal = palWeb(); const arr = x => x == null ? [] : (Array.isArray(x) ? x : [x]);
   const xs = arr(o.xAxis), ys = arr(o.yAxis);
@@ -2380,7 +2422,7 @@ function legBind(id, c){
   });
 }
 function chart(id){ const el = $(id); if (!el) return null;
-  if (!charts[id]){ const c = echarts.init(el, null, {renderer:"canvas"}); const so = c.setOption.bind(c); c.setOption = (o, ...rest) => so(styleOpt(legApply(id, o)), ...rest); legBind(id, c); charts[id] = c; }
+  if (!charts[id]){ const c = echarts.init(el, null, {renderer:"canvas"}); const so = c.setOption.bind(c); c.setOption = (o, ...rest) => so(styleOpt(pubHL(legApply(id, o))), ...rest); legBind(id, c); charts[id] = c; }
   return charts[id]; }
 /* Anillos en los indicadores, como en la referencia */
 function kpiRings(){
@@ -2749,17 +2791,17 @@ function renderMis(){
   if (!$("misTable") || !LOTS.length) return;
   const withReal = !!(REAL && REAL.emp), q = norm(MISF.q || "");
   document.querySelectorAll("#misVer button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === MISF.ver));
-  const codes = misCodes().filter(e => (MISF.ver !== "mios" || misGet(e).m) &&
+  const codes = misCodes().filter(e => (MISF.ver !== "mios" || misGet(e).m) && (MISF.ver !== "pub" || misGet(e).p) &&
     (!q || norm(e).includes(q) || norm(misGet(e).r || "").includes(q) || (withReal && norm(misReal(e)).includes(q))));
   const cols = withReal ? 6 : 5;
   $("misTable").innerHTML = `<thead><tr><th>Mi cliente</th><th>Código</th>${withReal ? "<th>Nombre real</th>" : ""}<th>Nombre de referencia</th><th>Mostrar al público</th><th>Así se ve</th></tr></thead><tbody>` +
-    (codes.length ? codes.map(e => { const x = misGet(e), w = misWarn(e); return `<tr data-code="${esc(e)}">
+    (codes.length ? codes.map(e => { const x = misGet(e), w = misWarn(e); return `<tr data-code="${esc(e)}"${x.p ? ' class="pub"' : ""}>
       <td><label class="switch"><input type="checkbox" data-f="m"${x.m ? " checked" : ""} aria-label="Mi cliente ${esc(e)}"> <span>${x.m ? "Sí" : "No"}</span></label></td>
       <td class="code">${esc(e)}</td>${withReal ? `<td>${esc(misReal(e))}</td>` : ""}
       <td><input type="text" data-f="r" maxlength="40" value="${esc(x.r || "")}" placeholder="Ej.: Finca del Tala" aria-label="Nombre de referencia de ${esc(e)}"><span class="warnref"${w ? "" : " hidden"}>${esc(w)}</span></td>
       <td><label class="switch"><input type="checkbox" data-f="p"${x.p ? " checked" : ""} aria-label="Mostrar al público ${esc(e)}"> <span>${x.p ? "Sí" : "No"}</span></label></td>
       <td class="seen">${esc(misSeen(e))}</td></tr>`; }).join("")
-    : `<tr><td colspan="${cols}" class="note">${MISF.ver === "mios" ? "Todavía no marcaste clientes. Elegí «Todas las empresas» y tildá los tuyos." : "No hay empresas que coincidan con la búsqueda."}</td></tr>`) + `</tbody>`;
+    : `<tr><td colspan="${cols}" class="note">${MISF.ver === "mios" ? "Todavía no marcaste clientes. Elegí «Todas las empresas» y tildá los tuyos." : MISF.ver === "pub" ? "Todavía no hay empresas con «Mostrar al público» en Sí." : "No hay empresas que coincidan con la búsqueda."}</td></tr>`) + `</tbody>`;
 }
 function bindMis(){
   const tb = $("misTable");
